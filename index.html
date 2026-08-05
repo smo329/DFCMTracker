@@ -20,19 +20,25 @@
 
     <div class="max-w-6xl mx-auto p-4 sm:p-8">
         
-        <div id="selectionScreen" class="max-w-xl mx-auto mt-12 bg-white p-8 rounded-2xl shadow-md border border-slate-200 no-print">
-            <div class="text-center mb-6">
+        <div id="selectionScreen" class="max-w-xl mx-auto mt-12 bg-white p-8 rounded-2xl shadow-md border border-slate-200 no-print space-y-6">
+            <div class="text-center">
                 <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">UK HealthCare • DFCM Department</span>
                 <h1 class="text-2xl font-bold text-slate-900 mt-1">Select a Person</h1>
-                <p class="text-sm text-slate-500 mt-1">Choose a person to manage expenses, profile info, absences, or clinic changes.</p>
+                <p class="text-sm text-slate-500 mt-1">Type in the box to filter or choose a person to manage expenses, profile info, absences, or clinic changes.</p>
             </div>
 
-            <div class="space-y-4">
+            <div class="space-y-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
                 <div>
-                    <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Select a Person from the drop down list:</label>
-                    <select id="homePersonSelect" class="w-full px-4 py-3 border border-slate-300 rounded-xl bg-white text-base font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        <option value="" disabled selected>Loading personnel...</option>
-                    </select>
+                    <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Select or Type a Person:</label>
+                    <input 
+                        type="text" 
+                        id="homePersonSelect" 
+                        list="personnel-datalist" 
+                        placeholder="Type name to search..." 
+                        autocomplete="off"
+                        class="w-full px-4 py-3 border border-slate-300 rounded-xl bg-white text-base font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    >
+                    <datalist id="personnel-datalist"></datalist>
                 </div>
 
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -51,19 +57,47 @@
                 </div>
             </div>
 
-            <div class="mt-8 pt-6 border-t border-slate-100">
-                <details class="text-sm text-slate-600" open>
+            <div class="bg-indigo-50/60 p-4 rounded-xl border border-indigo-100 space-y-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-900">Cost Center Global Expense Report</h3>
+                <p class="text-xs text-slate-600">Type or select a cost center to pull cumulative expenses across all personnel.</p>
+                <div class="flex gap-2">
+                    <input 
+                        type="text" 
+                        id="globalCostCenterSelect" 
+                        list="cost-centers-datalist" 
+                        placeholder="Select Cost Center..." 
+                        autocomplete="off"
+                        class="flex-1 px-3 py-2 border border-indigo-200 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    >
+                    <button onclick="openGlobalCostCenterReport()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-2 rounded-lg text-xs transition-colors shadow-sm">
+                        Generate Report
+                    </button>
+                </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 space-y-4">
+                <details class="text-sm text-slate-600">
                     <summary class="cursor-pointer font-semibold text-indigo-600 hover:text-indigo-800 mb-3">Manage Personnel Database (Add / Delete)</summary>
-                    <form id="memberForm" class="flex gap-2 mb-4">
+                    <form id="memberForm" class="flex gap-2 mb-3">
                         <input type="text" id="newMemberName" required placeholder="Full Name (e.g., Kelly, Skyler)" class="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors">
-                            Add Person
-                        </button>
+                        <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors">Add Person</button>
                     </form>
                     <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
                         <span class="block text-xs font-bold uppercase text-slate-400 mb-2">Existing Personnel List</span>
-                        <ul id="teamList" class="space-y-2 max-h-40 overflow-y-auto">
-                            </ul>
+                        <ul id="teamList" class="space-y-2 max-h-36 overflow-y-auto"></ul>
+                    </div>
+                </details>
+
+                <details class="text-sm text-slate-600">
+                    <summary class="cursor-pointer font-semibold text-indigo-600 hover:text-indigo-800 mb-3">Manage Cost Centers Table (Add / Delete)</summary>
+                    <form id="costCenterForm" class="flex gap-2 mb-3">
+                        <input type="text" id="newCcNumber" required placeholder="Cost Center # (e.g., 1073999035)" class="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" id="newCcName" placeholder="Description/Name (Optional)" class="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors">Add CC</button>
+                    </form>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <span class="block text-xs font-bold uppercase text-slate-400 mb-2">Authorized Cost Centers</span>
+                        <ul id="costCenterList" class="space-y-2 max-h-36 overflow-y-auto"></ul>
                     </div>
                 </details>
             </div>
@@ -134,8 +168,16 @@
                             </div>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Cost Center (Numeric)</label>
-                            <input type="number" id="costCenter" required placeholder="e.g., 1073999035" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Cost Center (Select or Type)</label>
+                            <input 
+                                type="text" 
+                                id="costCenterInput" 
+                                list="cost-centers-datalist" 
+                                required 
+                                placeholder="Select valid cost center..." 
+                                autocomplete="off"
+                                class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"
+                            >
                         </div>
                         <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
                             <div>
@@ -179,62 +221,247 @@
             </div>
         </div>
 
-        <div id="detailsWorkspace" class="hidden space-y-6 max-w-2xl mx-auto">
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex justify-between items-center">
+        <!-- ========== UPDATED PERSONAL DETAILS WORKSPACE ========== -->
+        <div id="detailsWorkspace" class="hidden space-y-6">
+            <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 no-print">
                 <div class="flex items-center gap-4">
-                    <button onclick="goBackHome()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold uppercase px-3 py-2 rounded-lg transition-colors">
-                        ← Back Home
-                    </button>
-                    <h2 id="detailsPersonTitle" class="text-xl font-bold text-slate-900"></h2>
+                    <button onclick="goBackHome()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold uppercase px-3 py-2 rounded-lg transition-colors">← Back Home</button>
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Profile</span>
+                        <h2 id="detailsPersonTitle" class="text-xl font-bold text-slate-900"></h2>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <label class="inline-flex items-center gap-2 text-sm">
+                        <input type="checkbox" id="personActive" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                        <span class="font-medium text-slate-700">Active</span>
+                    </label>
                 </div>
             </div>
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                <form id="detailsForm" class="space-y-4">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+            <form id="detailsForm" class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-6">
+                <!-- Top row: name + LinkBlue (read-only name from activePerson) -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                    <div class="sm:col-span-2 grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Email</label>
-                            <input type="email" id="personEmail" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">First</label>
+                            <input type="text" id="personFirstName" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-slate-50" readonly>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Phone</label>
-                            <input type="text" id="personPhone" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">LinkBlue ID</label>
-                            <input type="text" id="personLinkBlue" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Status</label>
-                            <select id="personActive" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
-                                <option value="true">Active</option>
-                                <option value="false">Inactive</option>
-                            </select>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Last</label>
+                            <input type="text" id="personLastName" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-slate-50" readonly>
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Notes</label>
-                        <textarea id="personNotes" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"></textarea>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">LinkBlue</label>
+                        <input type="text" id="personLinkBlue" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
                     </div>
-                    <button type="submit" class="w-full bg-indigo-600 text-white font-semibold py-2.5 rounded-xl text-sm">Save Details</button>
-                </form>
-            </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Left column: main fields -->
+                    <div class="lg:col-span-2 space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Degrees</label>
+                                <input type="text" id="personDegrees" placeholder="e.g., BA" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Job Title</label>
+                                <input type="text" id="personJobTitle" placeholder="e.g., Administrative Support Associate I" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Title Description</label>
+                            <input type="text" id="personTitleDescription" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Reports To</label>
+                            <input type="text" id="personReportsTo" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Area of Responsibility</label>
+                            <textarea id="personAreaOfResponsibility" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"></textarea>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Clinic Phone</label>
+                                <input type="text" id="personClinicPhone" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Work Phone</label>
+                                <input type="text" id="personWorkPhone" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Cell</label>
+                                <input type="text" id="personCell" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Pager</label>
+                                <input type="text" id="personPager" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">WorkPhoneIP</label>
+                                <input type="text" id="personWorkPhoneIP" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Email</label>
+                                <input type="email" id="personEmail" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Start Date</label>
+                                <input type="date" id="personStartDate" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Employee End Date</label>
+                                <input type="date" id="personEmployeeEndDate" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Residency End Date</label>
+                                <input type="date" id="personResidencyEndDate" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Promotion Date</label>
+                                <input type="date" id="personPromotionDate" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">UK SIO</label>
+                                <input type="text" id="personUkSio" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">NPI #</label>
+                                <input type="text" id="personNpi" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Personnel #</label>
+                                <input type="text" id="personPersonnelNumber" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Role</label>
+                                <select id="personRole" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                                    <option value="Staff">Staff</option>
+                                    <option value="Faculty">Faculty</option>
+                                    <option value="Resident">Resident</option>
+                                    <option value="Fellow">Fellow</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Support Person</label>
+                                <input type="text" id="personSupportPerson" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Location</label>
+                                <input type="text" id="personLocation" list="locations-datalist" placeholder="e.g., Turfland" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                                <datalist id="locations-datalist">
+                                    <option value="Turfland">
+                                    <option value="Pavilion A">
+                                    <option value="Pavilion H">
+                                    <option value="Other">
+                                </datalist>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Room #</label>
+                                <input type="text" id="personRoom" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Mail Box #</label>
+                                <input type="text" id="personMailbox" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Team</label>
+                                <input type="text" id="personTeam" list="teams-datalist" placeholder="NA" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                                <datalist id="teams-datalist">
+                                    <option value="NA">
+                                </datalist>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">QI Topic</label>
+                                <input type="text" id="personQiTopic" list="qi-datalist" placeholder="NA" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                                <datalist id="qi-datalist">
+                                    <option value="NA">
+                                </datalist>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right column: photo + notes/keys -->
+                    <div class="space-y-4">
+                        <div class="flex flex-col items-center">
+                            <div class="w-40 h-48 bg-slate-100 border border-slate-300 rounded-lg overflow-hidden flex items-center justify-center mb-2">
+                                <img id="personPhotoPreview" src="" alt="Photo" class="w-full h-full object-cover hidden">
+                                <span id="personPhotoPlaceholder" class="text-slate-400 text-xs text-center px-2">No photo</span>
+                            </div>
+                            <label class="cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors">
+                                Upload Photo
+                                <input type="file" id="personPhotoInput" accept="image/*" class="hidden">
+                            </label>
+                            <button type="button" id="personPhotoClear" onclick="clearPersonPhoto()" class="mt-1 text-xs text-rose-500 hover:text-rose-700 hidden">Remove photo</button>
+                            <input type="hidden" id="personPhotoData">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Notes</label>
+                            <textarea id="personNotes" rows="4" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Keys</label>
+                            <textarea id="personKeys" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"></textarea>
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-3 pt-2 border-t border-slate-100">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Date Updated</label>
+                                <input type="date" id="personDateUpdated" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Note about update</label>
+                                <textarea id="personNoteAboutUpdate" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Updated By</label>
+                                <input type="text" id="personUpdatedBy" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-8 rounded-xl text-sm transition-colors">
+                        Save Details
+                    </button>
+                </div>
+            </form>
         </div>
 
         <div id="oooWorkspace" class="hidden space-y-6">
             <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div class="flex items-center gap-4">
-                    <button onclick="goBackHome()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold uppercase px-3 py-2 rounded-lg transition-colors">
-                        ← Back Home
-                    </button>
+                    <button onclick="goBackHome()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold uppercase px-3 py-2 rounded-lg transition-colors">← Back Home</button>
                     <h2 id="oooPersonTitle" class="text-xl font-bold text-slate-900"></h2>
                 </div>
-                <button onclick="openOOOReportModal()" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold uppercase px-4 py-2.5 rounded-xl transition-colors">
-                    Preview Absence Report
-                </button>
+                <button onclick="openOOOReportModal()" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold uppercase px-4 py-2.5 rounded-xl transition-colors">Preview Absence Report</button>
             </div>
-
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 lg:col-span-1 h-fit">
                     <div class="flex justify-between items-center mb-4">
@@ -316,18 +543,11 @@
         <div id="clinicWorkspace" class="hidden space-y-6">
             <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div class="flex items-center gap-4">
-                    <button onclick="goBackHome()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold uppercase px-3 py-2 rounded-lg transition-colors">
-                        ← Back Home
-                    </button>
+                    <button onclick="goBackHome()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold uppercase px-3 py-2 rounded-lg transition-colors">← Back Home</button>
                     <h2 id="clinicPersonTitle" class="text-xl font-bold text-slate-900"></h2>
                 </div>
-                <div class="flex gap-2">
-                    <button onclick="openClinicReportModal()" class="bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold uppercase px-4 py-2.5 rounded-xl transition-colors">
-                        Summary Report
-                    </button>
-                </div>
+                <button onclick="openClinicReportModal()" class="bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold uppercase px-4 py-2.5 rounded-xl transition-colors">Summary Report</button>
             </div>
-
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 lg:col-span-1 h-fit no-print">
                     <div class="flex justify-between items-center mb-4">
@@ -372,7 +592,6 @@
                         <button type="submit" id="clinicSubmitBtn" class="w-full bg-sky-700 hover:bg-sky-800 text-white font-medium py-2 rounded-lg text-sm">Save Clinic Request</button>
                     </form>
                 </div>
-
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 lg:col-span-2">
                     <div class="flex justify-between items-center mb-4">
                         <h3 class="text-base font-semibold text-slate-800">Clinic Change History</h3>
@@ -394,14 +613,29 @@
                         <div id="clinicEmptyState" class="text-center py-12 text-slate-400 text-sm hidden">No clinic change requests logged.</div>
                     </div>
                     <div class="mt-4 pt-4 border-t flex justify-end no-print">
-                        <button onclick="printSelectedClinics()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold uppercase px-4 py-2.5 rounded-xl transition-colors shadow-sm">
-                            Print Selected Requests
-                        </button>
+                        <button onclick="printSelectedClinics()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold uppercase px-4 py-2.5 rounded-xl transition-colors shadow-sm">Print Selected Requests</button>
                     </div>
                 </div>
             </div>
         </div>
 
+    </div>
+
+    <div id="globalCCReportModal" class="hidden fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-xl">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 id="globalCCReportTitle" class="text-lg font-bold text-slate-900">Cost Center Report</h3>
+                <button onclick="closeGlobalCCReportModal()" class="text-slate-400 font-bold">✕</button>
+            </div>
+            <div id="globalCCReportContent" class="space-y-3 max-h-96 overflow-y-auto text-sm"></div>
+            <div class="flex justify-between items-center pt-3 border-t">
+                <span id="globalCCReportTotal" class="font-bold text-base text-indigo-600">Total: $0.00</span>
+                <div class="space-x-2">
+                    <button onclick="window.print()" class="bg-slate-800 text-white px-4 py-2 rounded-lg text-xs font-semibold uppercase">Print</button>
+                    <button onclick="closeGlobalCCReportModal()" class="bg-slate-200 text-slate-700 px-4 py-2 rounded-lg text-xs font-semibold uppercase">Close</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div id="oooReportModal" class="hidden fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
@@ -433,15 +667,16 @@
     <div id="printContainer" class="print-only p-8 bg-white max-w-2xl mx-auto">
         <div class="text-center border-b pb-4 mb-6">
             <h1 class="text-xl font-bold uppercase tracking-wider text-slate-900">UK HealthCare • DFCM Department</h1>
-            <p class="text-sm font-semibold text-sky-700 mt-1">Official Clinic Change Request Form</p>
+            <p class="text-sm font-semibold text-sky-700 mt-1">Official Document & Expense Report</p>
         </div>
-        <div id="printSlipContent" class="space-y-4 text-sm text-slate-800">
-            </div>
+        <div id="printSlipContent" class="space-y-4 text-sm text-slate-800"></div>
         <div class="mt-12 pt-8 border-t grid grid-cols-2 gap-8 text-xs text-slate-500">
             <div>Provider / Faculty Signature: <span class="block border-b border-slate-400 mt-6"></span></div>
             <div>Department Administration: <span class="block border-b border-slate-400 mt-6"></span></div>
         </div>
     </div>
+
+    <datalist id="cost-centers-datalist"></datalist>
 
     <script>
         const SUPABASE_URL = "https://tmntyrynbdzgtdcvqbpb.supabase.co";
@@ -459,25 +694,32 @@
         const oooWorkspace = document.getElementById('oooWorkspace');
         const clinicWorkspace = document.getElementById('clinicWorkspace');
         const homePersonSelect = document.getElementById('homePersonSelect');
+        const personnelDatalist = document.getElementById('personnel-datalist');
         const teamList = document.getElementById('teamList');
+        const costCenterList = document.getElementById('costCenterList');
+        const costCentersDatalist = document.getElementById('cost-centers-datalist');
+
+        // Initial Data Fetch on Boot
+        async function initData() {
+            await fetchTeamMembers();
+            await fetchCostCenters();
+            await fetchAllPurchasesGlobal();
+        }
 
         async function fetchTeamMembers() {
             try {
-                const { data, error } = await _supabase.from('team_members').select('*').order('name', { ascending: true });
-                if (error) {
-                    homePersonSelect.innerHTML = `<option value="" disabled selected>DB Error: ${error.message}</option>`;
-                    return;
-                }
+                const { data } = await _supabase.from('team_members').select('*').order('name', { ascending: true });
                 window.teamMembersList = data || [];
-                homePersonSelect.innerHTML = '<option value="" disabled selected>Choose team member...</option>';
+                homePersonSelect.value = '';
+                homePersonSelect.placeholder = "Type name to search...";
+                personnelDatalist.innerHTML = '';
                 teamList.innerHTML = '';
 
                 if (window.teamMembersList.length > 0) {
                     window.teamMembersList.forEach(m => {
                         const option = document.createElement('option');
                         option.value = m.name;
-                        option.textContent = m.name;
-                        homePersonSelect.appendChild(option);
+                        personnelDatalist.appendChild(option);
 
                         const li = document.createElement('li');
                         li.className = 'flex justify-between items-center bg-white px-3 py-2 rounded-lg border border-slate-100 shadow-sm';
@@ -488,22 +730,66 @@
                         teamList.appendChild(li);
                     });
                 } else {
-                    homePersonSelect.innerHTML = '<option value="" disabled selected>No personnel found</option>';
                     teamList.innerHTML = '<li class="text-slate-400 text-xs italic">No personnel added yet.</li>';
                 }
             } catch (err) {
-                homePersonSelect.innerHTML = `<option value="" disabled selected>Exception: ${err.message}</option>`;
+                console.error(err);
             }
         }
 
+        async function fetchCostCenters() {
+            try {
+                const { data } = await _supabase.from('cost_centers').select('*').order('cost_center_number', { ascending: true });
+                window.costCentersList = data || [];
+                costCentersDatalist.innerHTML = '';
+                costCenterList.innerHTML = '';
+
+                if (window.costCentersList.length > 0) {
+                    window.costCentersList.forEach(cc => {
+                        const option = document.createElement('option');
+                        option.value = cc.cost_center_number;
+                        option.label = cc.cc_name || '';
+                        costCentersDatalist.appendChild(option);
+
+                        const li = document.createElement('li');
+                        li.className = 'flex justify-between items-center bg-white px-3 py-2 rounded-lg border border-slate-100 shadow-sm';
+                        li.innerHTML = `
+                            <div>
+                                <span class="font-mono font-bold text-slate-800 text-xs">${cc.cost_center_number}</span>
+                                <span class="text-slate-500 text-xs block">${cc.cc_name || 'No description'}</span>
+                            </div>
+                            <button onclick="deleteCostCenter(${cc.id})" class="text-rose-500 hover:text-rose-700 text-xs font-bold px-2 py-1 bg-rose-50 rounded">Delete</button>
+                        `;
+                        costCenterList.appendChild(li);
+                    });
+                } else {
+                    costCenterList.innerHTML = '<li class="text-slate-400 text-xs italic">No cost centers defined. Please add one.</li>';
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function fetchAllPurchasesGlobal() {
+            const { data } = await _supabase.from('purchases').select('*');
+            window.allPurchasesGlobal = data || [];
+        }
+
         window.enterPersonWorkspace = function(mode) {
-            const selected = homePersonSelect.value;
+            const selected = homePersonSelect.value.trim();
             if (!selected) {
-                alert('Please select a person from the dropdown list first.');
+                alert('Please type or select a person from the list first.');
                 return;
             }
-            activePerson = selected;
-            activeMemberRecord = window.teamMembersList.find(m => m.name === activePerson);
+            
+            const matchedMember = window.teamMembersList.find(m => m.name.toLowerCase() === selected.toLowerCase());
+            if (!matchedMember) {
+                alert('That person was not found in the personnel database. Please check the spelling or add them first.');
+                return;
+            }
+
+            activePerson = matchedMember.name;
+            activeMemberRecord = matchedMember;
 
             selectionScreen.classList.add('hidden');
 
@@ -534,35 +820,202 @@
             oooWorkspace.classList.add('hidden');
             clinicWorkspace.classList.add('hidden');
             selectionScreen.classList.remove('hidden');
-            fetchTeamMembers();
+            initData();
         }
 
-        // --- PERSONAL DETAILS ---
+        // --- GLOBAL COST CENTER REPORT GENERATOR ---
+        window.openGlobalCostCenterReport = async function() {
+            const ccInput = document.getElementById('globalCostCenterSelect').value.trim();
+            if (!ccInput) {
+                alert('Please select or type a cost center number.');
+                return;
+            }
+
+            await fetchAllPurchasesGlobal();
+            const filteredPurchases = window.allPurchasesGlobal.filter(p => String(p.cost_center) === String(ccInput));
+
+            const modal = document.getElementById('globalCCReportModal');
+            const title = document.getElementById('globalCCReportTitle');
+            const content = document.getElementById('globalCCReportContent');
+            const totalSpan = document.getElementById('globalCCReportTotal');
+
+            title.textContent = `Cost Center Report: ${ccInput}`;
+            modal.classList.remove('hidden');
+
+            let grandTotal = 0;
+            if (filteredPurchases.length === 0) {
+                content.innerHTML = `<p class="text-slate-400 italic text-center py-6">No expenses found charged to Cost Center ${ccInput}.</p>`;
+            } else {
+                let html = `<table class="w-full text-left border-collapse"><thead><tr class="border-b text-xs text-slate-400 font-semibold uppercase"><th class="pb-2">Person</th><th class="pb-2">Item</th><th class="pb-2">Category</th><th class="pb-2 text-right">Amount</th></tr></thead><tbody class="divide-y divide-slate-100">`;
+                filteredPurchases.forEach(p => {
+                    grandTotal += parseFloat(p.cost || 0);
+                    html += `<tr>
+                        <td class="py-2.5 font-medium text-slate-900">${p.buyer}</td>
+                        <td class="py-2.5">${p.item}<span class="block text-xs text-slate-400">${p.created_at ? p.created_at.split('T')[0] : ''}</span></td>
+                        <td class="py-2.5"><span class="bg-slate-100 text-xs px-2 py-0.5 rounded">${p.category}</span></td>
+                        <td class="py-2.5 text-right font-bold">$${parseFloat(p.cost).toFixed(2)}</td>
+                    </tr>`;
+                });
+                html += `</tbody></table>`;
+                content.innerHTML = html;
+            }
+            totalSpan.textContent = `Total Expenses: $${grandTotal.toFixed(2)}`;
+        }
+
+        window.closeGlobalCCReportModal = function() {
+            document.getElementById('globalCCReportModal').classList.add('hidden');
+        }
+
+        // --- PERSONAL DETAILS (expanded) ---
+        function splitName(fullName) {
+            if (!fullName) return { first: '', last: '' };
+            const parts = fullName.trim().split(/\s+/);
+            if (parts.length === 1) return { first: parts[0], last: '' };
+            return { first: parts[0], last: parts.slice(1).join(' ') };
+        }
+
+        function setPhotoPreview(dataUrl) {
+            const img = document.getElementById('personPhotoPreview');
+            const placeholder = document.getElementById('personPhotoPlaceholder');
+            const clearBtn = document.getElementById('personPhotoClear');
+            if (dataUrl) {
+                img.src = dataUrl;
+                img.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+                clearBtn.classList.remove('hidden');
+                document.getElementById('personPhotoData').value = dataUrl;
+            } else {
+                img.src = '';
+                img.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+                clearBtn.classList.add('hidden');
+                document.getElementById('personPhotoData').value = '';
+            }
+        }
+
+        window.clearPersonPhoto = function() {
+            setPhotoPreview('');
+            document.getElementById('personPhotoInput').value = '';
+        };
+
+        document.getElementById('personPhotoInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (file.size > 1.5 * 1024 * 1024) {
+                alert('Please choose an image under ~1.5 MB.');
+                e.target.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                setPhotoPreview(ev.target.result);
+            };
+            reader.readAsDataURL(file);
+        });
+
         function loadPersonalDetails() {
             if (!activeMemberRecord) return;
-            document.getElementById('personEmail').value = activeMemberRecord.email || '';
-            document.getElementById('personPhone').value = activeMemberRecord.phone || '';
-            document.getElementById('personLinkBlue').value = activeMemberRecord.linkblue || '';
-            document.getElementById('personActive').value = activeMemberRecord.is_active !== false ? "true" : "false";
-            document.getElementById('personNotes').value = activeMemberRecord.notes || '';
+            const m = activeMemberRecord;
+            const { first, last } = splitName(m.name || activePerson);
+            document.getElementById('personFirstName').value = first;
+            document.getElementById('personLastName').value = last;
+            document.getElementById('personLinkBlue').value = m.linkblue || '';
+            document.getElementById('personActive').checked = m.is_active !== false;
+
+            document.getElementById('personDegrees').value = m.degrees || '';
+            document.getElementById('personJobTitle').value = m.job_title || '';
+            document.getElementById('personTitleDescription').value = m.title_description || '';
+            document.getElementById('personReportsTo').value = m.reports_to || '';
+            document.getElementById('personAreaOfResponsibility').value = m.area_of_responsibility || '';
+
+            document.getElementById('personClinicPhone').value = m.clinic_phone || '';
+            document.getElementById('personWorkPhone').value = m.work_phone || m.phone || '';
+            document.getElementById('personCell').value = m.cell || '';
+            document.getElementById('personPager').value = m.pager || '';
+            document.getElementById('personWorkPhoneIP').value = m.work_phone_ip || '';
+            document.getElementById('personEmail').value = m.email || '';
+
+            document.getElementById('personStartDate').value = m.start_date || '';
+            document.getElementById('personEmployeeEndDate').value = m.employee_end_date || '';
+            document.getElementById('personResidencyEndDate').value = m.residency_end_date || '';
+            document.getElementById('personPromotionDate').value = m.promotion_date || '';
+
+            document.getElementById('personUkSio').value = m.uk_sio || '';
+            document.getElementById('personNpi').value = m.npi || '';
+            document.getElementById('personPersonnelNumber').value = m.personnel_number || '';
+
+            document.getElementById('personRole').value = m.role || 'Staff';
+            document.getElementById('personSupportPerson').value = m.support_person || '';
+            document.getElementById('personLocation').value = m.location || '';
+            document.getElementById('personRoom').value = m.room || '';
+            document.getElementById('personMailbox').value = m.mailbox || '';
+            document.getElementById('personTeam').value = m.team || 'NA';
+            document.getElementById('personQiTopic').value = m.qi_topic || 'NA';
+
+            document.getElementById('personNotes').value = m.notes || '';
+            document.getElementById('personKeys').value = m.keys || '';
+            document.getElementById('personDateUpdated').value = m.date_updated || '';
+            document.getElementById('personNoteAboutUpdate').value = m.note_about_update || '';
+            document.getElementById('personUpdatedBy').value = m.updated_by || '';
+
+            setPhotoPreview(m.photo || '');
         }
 
         document.getElementById('detailsForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!activeMemberRecord) return;
+
             const updateData = {
-                email: document.getElementById('personEmail').value,
-                phone: document.getElementById('personPhone').value,
-                linkblue: document.getElementById('personLinkBlue').value,
-                is_active: document.getElementById('personActive').value === 'true',
-                notes: document.getElementById('personNotes').value
+                linkblue: document.getElementById('personLinkBlue').value.trim(),
+                is_active: document.getElementById('personActive').checked,
+
+                degrees: document.getElementById('personDegrees').value.trim(),
+                job_title: document.getElementById('personJobTitle').value.trim(),
+                title_description: document.getElementById('personTitleDescription').value.trim(),
+                reports_to: document.getElementById('personReportsTo').value.trim(),
+                area_of_responsibility: document.getElementById('personAreaOfResponsibility').value.trim(),
+
+                clinic_phone: document.getElementById('personClinicPhone').value.trim(),
+                work_phone: document.getElementById('personWorkPhone').value.trim(),
+                phone: document.getElementById('personWorkPhone').value.trim(), // keep legacy phone in sync
+                cell: document.getElementById('personCell').value.trim(),
+                pager: document.getElementById('personPager').value.trim(),
+                work_phone_ip: document.getElementById('personWorkPhoneIP').value.trim(),
+                email: document.getElementById('personEmail').value.trim(),
+
+                start_date: document.getElementById('personStartDate').value || null,
+                employee_end_date: document.getElementById('personEmployeeEndDate').value || null,
+                residency_end_date: document.getElementById('personResidencyEndDate').value || null,
+                promotion_date: document.getElementById('personPromotionDate').value || null,
+
+                uk_sio: document.getElementById('personUkSio').value.trim(),
+                npi: document.getElementById('personNpi').value.trim(),
+                personnel_number: document.getElementById('personPersonnelNumber').value.trim(),
+
+                role: document.getElementById('personRole').value,
+                support_person: document.getElementById('personSupportPerson').value.trim(),
+                location: document.getElementById('personLocation').value.trim(),
+                room: document.getElementById('personRoom').value.trim(),
+                mailbox: document.getElementById('personMailbox').value.trim(),
+                team: document.getElementById('personTeam').value.trim(),
+                qi_topic: document.getElementById('personQiTopic').value.trim(),
+
+                notes: document.getElementById('personNotes').value.trim(),
+                keys: document.getElementById('personKeys').value.trim(),
+                date_updated: document.getElementById('personDateUpdated').value || null,
+                note_about_update: document.getElementById('personNoteAboutUpdate').value.trim(),
+                updated_by: document.getElementById('personUpdatedBy').value.trim(),
+
+                photo: document.getElementById('personPhotoData').value || null
             };
+
             const { error } = await _supabase.from('team_members').update(updateData).eq('id', activeMemberRecord.id);
             if (!error) {
                 alert('Personal details updated successfully!');
                 Object.assign(activeMemberRecord, updateData);
             } else {
-                alert('Error saving personal details.');
+                console.error(error);
+                alert('Error saving personal details: ' + (error.message || 'Unknown error. Check that new columns exist in team_members.'));
             }
         });
 
@@ -605,16 +1058,26 @@
             }
             document.getElementById('personGrandTotal').textContent = `$${total.toFixed(2)}`;
         }
+
         document.getElementById('purchaseForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const editId = document.getElementById('editingId').value;
+            const ccValue = document.getElementById('costCenterInput').value.trim();
+
+            // Validate Cost Center against authorized table list
+            const validCc = window.costCentersList.some(c => String(c.cost_center_number) === String(ccValue));
+            if (!validCc) {
+                alert('Please select a valid authorized cost center from the dropdown list.');
+                return;
+            }
+
             const data = {
                 buyer: activePerson,
                 item: document.getElementById('itemName').value,
                 cost: parseFloat(document.getElementById('itemCost').value),
                 category: document.getElementById('itemCategory').value,
                 pay_type: document.getElementById('payType').value,
-                cost_center: parseInt(document.getElementById('costCenter').value, 10),
+                cost_center: ccValue,
                 fiscal_year: parseInt(document.getElementById('fiscalYear').value, 10) || 2027,
                 pay_status: document.getElementById('payStatus').value,
                 notes: document.getElementById('itemNotes').value,
@@ -623,6 +1086,7 @@
             let error = editId ? (await _supabase.from('purchases').update(data).eq('id', editId)).error : (await _supabase.from('purchases').insert([data])).error;
             if (!error) { resetExpenseForm(); fetchPurchases(); } else { alert('Error saving expense.'); }
         });
+
         window.startEditExpense = function(id) {
             const item = window.allPurchases.find(p => p.id === id);
             if (!item) return;
@@ -631,7 +1095,7 @@
             document.getElementById('itemCost').value = item.cost || '';
             document.getElementById('itemCategory').value = item.category || 'General';
             document.getElementById('payType').value = item.pay_type || 'ProCard';
-            document.getElementById('costCenter').value = item.cost_center || '';
+            document.getElementById('costCenterInput').value = item.cost_center || '';
             document.getElementById('fiscalYear').value = item.fiscal_year || 2027;
             document.getElementById('payStatus').value = item.pay_status || '';
             document.getElementById('itemNotes').value = item.notes || '';
@@ -640,6 +1104,7 @@
             document.getElementById('submitBtn').textContent = "Update Expense";
             document.getElementById('cancelEditBtn').classList.remove('hidden');
         }
+
         window.resetExpenseForm = function() {
             document.getElementById('purchaseForm').reset();
             document.getElementById('editingId').value = '';
@@ -648,6 +1113,7 @@
             document.getElementById('submitBtn').textContent = "Add Expense";
             document.getElementById('cancelEditBtn').classList.add('hidden');
         }
+
         async function deleteExpense(id) {
             if (confirm('Delete this record?')) {
                 const { error } = await _supabase.from('purchases').delete().eq('id', id);
@@ -687,6 +1153,7 @@
                 });
             }
         }
+
         document.getElementById('oooForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const editId = document.getElementById('oooEditingId').value;
@@ -704,6 +1171,7 @@
             let error = editId ? (await _supabase.from('out_of_office').update(data).eq('id', editId)).error : (await _supabase.from('out_of_office').insert([data])).error;
             if (!error) { resetOOOForm(); fetchOOO(); } else { alert('Error saving absence.'); }
         });
+
         window.startEditOOO = function(id) {
             const item = window.allOOO.find(o => o.id === id);
             if (!item) return;
@@ -720,6 +1188,7 @@
             document.getElementById('oooSubmitBtn').textContent = "Update Absence";
             document.getElementById('cancelOOOEdit').classList.remove('hidden');
         }
+
         window.resetOOOForm = function() {
             document.getElementById('oooForm').reset();
             document.getElementById('oooEditingId').value = '';
@@ -727,12 +1196,14 @@
             document.getElementById('oooSubmitBtn').textContent = "Save Absence";
             document.getElementById('cancelOOOEdit').classList.add('hidden');
         }
+
         async function deleteOOO(id) {
             if (confirm('Delete this record?')) {
                 const { error } = await _supabase.from('out_of_office').delete().eq('id', id);
                 if (!error) fetchOOO();
             }
         }
+
         window.openOOOReportModal = function() {
             const modal = document.getElementById('oooReportModal');
             const content = document.getElementById('oooReportContent');
@@ -797,6 +1268,7 @@
                 });
             }
         }
+
         document.getElementById('clinicForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const editId = document.getElementById('clinicEditingId').value;
@@ -812,6 +1284,7 @@
             let error = editId ? (await _supabase.from('clinic_changes').update(data).eq('id', editId)).error : (await _supabase.from('clinic_changes').insert([data])).error;
             if (!error) { resetClinicForm(); fetchClinicChanges(); } else { alert('Error saving clinic request.'); }
         });
+
         window.startEditClinic = function(id) {
             const item = window.allClinicChanges.find(c => c.id === id);
             if (!item) return;
@@ -826,6 +1299,7 @@
             document.getElementById('clinicSubmitBtn').textContent = "Update Request";
             document.getElementById('cancelClinicEdit').classList.remove('hidden');
         }
+
         window.resetClinicForm = function() {
             document.getElementById('clinicForm').reset();
             document.getElementById('clinicEditingId').value = '';
@@ -834,12 +1308,14 @@
             document.getElementById('clinicSubmitBtn').textContent = "Save Clinic Request";
             document.getElementById('cancelClinicEdit').classList.add('hidden');
         }
+
         async function deleteClinic(id) {
             if (confirm('Delete this request?')) {
                 const { error } = await _supabase.from('clinic_changes').delete().eq('id', id);
                 if (!error) fetchClinicChanges();
             }
         }
+
         window.printSingleClinic = function(id) {
             const item = window.allClinicChanges.find(c => c.id === id);
             if (!item) return;
@@ -875,6 +1351,7 @@
             `;
             window.print();
         }
+
         window.printSelectedClinics = function() {
             const checkedBoxes = document.querySelectorAll('.clinic-select-checkbox:checked');
             if (checkedBoxes.length === 0) {
@@ -901,6 +1378,7 @@
             document.getElementById('printSlipContent').innerHTML = html;
             window.print();
         }
+
         window.openClinicReportModal = function() {
             const modal = document.getElementById('clinicReportModal');
             const content = document.getElementById('clinicReportContent');
@@ -919,7 +1397,7 @@
         }
         window.closeClinicReportModal = function() { document.getElementById('clinicReportModal').classList.add('hidden'); }
 
-        // --- PERSONNEL ---
+        // --- PERSONNEL ADMIN ---
         document.getElementById('memberForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const nameInput = document.getElementById('newMemberName');
@@ -933,7 +1411,31 @@
             }
         }
 
-        fetchTeamMembers();
+        // --- COST CENTER ADMIN ---
+        document.getElementById('costCenterForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const ccNum = document.getElementById('newCcNumber').value.trim();
+            const ccName = document.getElementById('newCcName').value.trim();
+
+            const { error } = await _supabase.from('cost_centers').insert([{ cost_center_number: ccNum, cc_name: ccName }]);
+            if (!error) {
+                document.getElementById('newCcNumber').value = '';
+                document.getElementById('newCcName').value = '';
+                fetchCostCenters();
+            } else {
+                alert('Could not save cost center: ' + error.message);
+            }
+        });
+
+        async function deleteCostCenter(id) {
+            if (confirm('Delete this cost center from the authorized list?')) {
+                const { error } = await _supabase.from('cost_centers').delete().eq('id', id);
+                if (!error) fetchCostCenters();
+            }
+        }
+
+        // Initialize application
+        initData();
     </script>
 </body>
 </html>
