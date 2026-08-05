@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DFCM Department Purchase & OOO Tracker</title>
+    <title>DFCM Department Purchase, OOO & Clinic Tracker</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
@@ -24,7 +24,7 @@
             <div class="text-center mb-6">
                 <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">UK HealthCare • DFCM Department</span>
                 <h1 class="text-2xl font-bold text-slate-900 mt-1">Select a Person</h1>
-                <p class="text-sm text-slate-500 mt-1">Choose a person from the dropdown list to manage their expenses, profile info, or out of office records.</p>
+                <p class="text-sm text-slate-500 mt-1">Choose a person to manage expenses, profile info, absences, or clinic changes.</p>
             </div>
 
             <div class="space-y-4">
@@ -35,15 +35,18 @@
                     </select>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <button onclick="enterPersonWorkspace('expenses')" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-3 rounded-xl transition-colors shadow-sm text-xs text-center">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <button onclick="enterPersonWorkspace('expenses')" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-2 rounded-xl transition-colors shadow-sm text-xs text-center">
                         Expenses
                     </button>
-                    <button onclick="enterPersonWorkspace('details')" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-3 px-3 rounded-xl transition-colors shadow-sm text-xs text-center">
-                        Personal Details
+                    <button onclick="enterPersonWorkspace('details')" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-3 px-2 rounded-xl transition-colors shadow-sm text-xs text-center">
+                        Details
                     </button>
-                    <button onclick="enterPersonWorkspace('ooo')" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-semibold py-3 px-3 rounded-xl transition-colors shadow-sm text-xs text-center">
+                    <button onclick="enterPersonWorkspace('ooo')" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-semibold py-3 px-2 rounded-xl transition-colors shadow-sm text-xs text-center">
                         Out of Office
+                    </button>
+                    <button onclick="enterPersonWorkspace('clinic')" class="w-full bg-sky-700 hover:bg-sky-800 text-white font-semibold py-3 px-2 rounded-xl transition-colors shadow-sm text-xs text-center">
+                        Clinic Change
                     </button>
                 </div>
             </div>
@@ -70,7 +73,7 @@
             <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 no-print">
                 <div class="flex items-center gap-4">
                     <button onclick="goBackHome()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold uppercase px-3 py-2 rounded-lg transition-colors">
-                        ← Back to Person Select
+                        ← Back Home
                     </button>
                     <div>
                         <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Active Workspace</span>
@@ -79,11 +82,11 @@
                 </div>
                 <div class="flex items-center gap-4">
                     <div class="bg-slate-50 px-4 py-2 rounded-xl border border-slate-200 text-right">
-                        <span class="block text-xs text-slate-400 font-semibold uppercase">Total Person Spent</span>
+                        <span class="block text-xs text-slate-400 font-semibold uppercase">Total Spent</span>
                         <span id="personGrandTotal" class="text-lg font-bold text-indigo-600">$0.00</span>
                     </div>
                     <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold uppercase px-4 py-2.5 rounded-xl transition-colors shadow-sm">
-                        Print / Export Report
+                        Print Report
                     </button>
                 </div>
             </div>
@@ -92,28 +95,28 @@
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 lg:col-span-1 h-fit no-print">
                     <div class="flex justify-between items-center mb-4">
                         <h3 id="formTitle" class="text-base font-semibold text-slate-800">Post New Expense</h3>
-                        <button type="button" id="cancelEditBtn" onclick="resetExpenseForm()" class="text-xs text-slate-400 hover:text-slate-600 hidden underline">Cancel Edit</button>
+                        <button type="button" id="cancelEditBtn" onclick="resetExpenseForm()" class="text-xs text-slate-400 hover:text-slate-600 hidden underline">Cancel</button>
                     </div>
                     <form id="purchaseForm" class="space-y-3">
                         <input type="hidden" id="editingId">
                         <div>
                             <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Item / Description</label>
-                            <input type="text" id="itemName" required placeholder="e.g., Licensure Renewal" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                            <input type="text" id="itemName" required placeholder="e.g., Licensure Renewal" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
                         </div>
                         <div class="grid grid-cols-2 gap-2">
                             <div>
                                 <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Amount ($)</label>
-                                <input type="number" step="0.01" id="itemCost" required placeholder="0.00" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                                <input type="number" step="0.01" id="itemCost" required placeholder="0.00" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Date Spent</label>
-                                <input type="date" id="itemDate" required class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm bg-white">
+                                <input type="date" id="itemDate" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
                             </div>
                         </div>
                         <div class="grid grid-cols-2 gap-2">
                             <div>
                                 <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Category (GL)</label>
-                                <select id="itemCategory" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-sm">
+                                <select id="itemCategory" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white text-sm">
                                     <option value="Medical License">Medical License</option>
                                     <option value="Special Activities">Special Activities</option>
                                     <option value="Travel">Travel</option>
@@ -123,7 +126,7 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Pay Type</label>
-                                <select id="payType" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-sm">
+                                <select id="payType" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white text-sm">
                                     <option value="ProCard">ProCard</option>
                                     <option value="PEW">PEW</option>
                                     <option value="Invoice">Invoice</option>
@@ -132,10 +135,9 @@
                         </div>
                         <div>
                             <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Cost Center (Numeric)</label>
-                            <input type="number" id="costCenter" required placeholder="e.g., 1073999035" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                            <input type="number" id="costCenter" required placeholder="e.g., 1073999035" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
                         </div>
                         <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-                            <span class="block text-xs font-bold uppercase text-slate-400">Additional Fields</span>
                             <div>
                                 <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Fiscal Year</label>
                                 <input type="number" id="fiscalYear" value="2027" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
@@ -145,22 +147,18 @@
                                 <input type="text" id="payStatus" placeholder="e.g., Processing / SIO 809" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Business Purpose / Notes</label>
-                                <textarea id="itemNotes" rows="2" placeholder="Details about expense..." class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm bg-white"></textarea>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Notes</label>
+                                <textarea id="itemNotes" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"></textarea>
                             </div>
                         </div>
-
-                        <button type="submit" id="submitBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 rounded-lg transition-colors shadow-sm text-sm">
+                        <button type="submit" id="submitBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 rounded-lg transition-colors text-sm">
                             Add Expense
                         </button>
                     </form>
                 </div>
 
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 lg:col-span-2">
-                    <div class="flex justify-between items-center mb-4 no-print">
-                        <h3 class="text-base font-semibold text-slate-800">Expenses Logged for Person</h3>
-                        <span class="text-xs text-emerald-600 font-medium">● Live Connected</span>
-                    </div>
+                    <h3 class="text-base font-semibold text-slate-800 mb-4">Expenses Logged</h3>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
@@ -173,12 +171,9 @@
                                     <th class="pb-3 text-right no-print">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody id="personTableBody" class="divide-y divide-slate-100 text-sm">
-                                </tbody>
+                            <tbody id="personTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
                         </table>
-                        <div id="emptyState" class="text-center py-12 text-slate-400 text-sm hidden">
-                            No expenses logged for this person yet.
-                        </div>
+                        <div id="emptyState" class="text-center py-12 text-slate-400 text-sm hidden">No expenses logged.</div>
                     </div>
                 </div>
             </div>
@@ -188,47 +183,41 @@
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex justify-between items-center">
                 <div class="flex items-center gap-4">
                     <button onclick="goBackHome()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold uppercase px-3 py-2 rounded-lg transition-colors">
-                        ← Back to Home
+                        ← Back Home
                     </button>
-                    <div>
-                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Personnel Profile Info</span>
-                        <h2 id="detailsPersonTitle" class="text-xl font-bold text-slate-900"></h2>
-                    </div>
+                    <h2 id="detailsPersonTitle" class="text-xl font-bold text-slate-900"></h2>
                 </div>
             </div>
-
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
                 <form id="detailsForm" class="space-y-4">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Email Address</label>
-                            <input type="email" id="personEmail" placeholder="name@uky.edu" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500">
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Email</label>
+                            <input type="email" id="personEmail" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Phone Number</label>
-                            <input type="text" id="personPhone" placeholder="(859) 000-0000" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500">
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Phone</label>
+                            <input type="text" id="personPhone" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
                         </div>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">LinkBlue ID</label>
-                            <input type="text" id="personLinkBlue" placeholder="e.g., dfcmdept" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500">
+                            <input type="text" id="personLinkBlue" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Active Status</label>
-                            <select id="personActive" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-indigo-500">
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Status</label>
+                            <select id="personActive" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
                                 <option value="true">Active</option>
                                 <option value="false">Inactive</option>
                             </select>
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Additional Notes / Alumni Info / Office Location</label>
-                        <textarea id="personNotes" rows="3" placeholder="Notes regarding this person..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500"></textarea>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Notes</label>
+                        <textarea id="personNotes" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"></textarea>
                     </div>
-                    <button type="submit" id="saveDetailsBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl transition-colors shadow-sm text-sm">
-                        Save Personal Details
-                    </button>
+                    <button type="submit" class="w-full bg-indigo-600 text-white font-semibold py-2.5 rounded-xl text-sm">Save Details</button>
                 </form>
             </div>
         </div>
@@ -237,28 +226,25 @@
             <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div class="flex items-center gap-4">
                     <button onclick="goBackHome()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold uppercase px-3 py-2 rounded-lg transition-colors">
-                        ← Back to Home
+                        ← Back Home
                     </button>
-                    <div>
-                        <span class="text-xs font-semibold uppercase tracking-wider text-teal-600">Absence Tracking</span>
-                        <h2 id="oooPersonTitle" class="text-xl font-bold text-slate-900"></h2>
-                    </div>
+                    <h2 id="oooPersonTitle" class="text-xl font-bold text-slate-900"></h2>
                 </div>
-                <button onclick="openOOOReportModal()" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold uppercase px-4 py-2.5 rounded-xl transition-colors shadow-sm">
-                    Preview Absence Hours Report (Fiscal Year)
+                <button onclick="openOOOReportModal()" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold uppercase px-4 py-2.5 rounded-xl transition-colors">
+                    Preview Absence Report
                 </button>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 lg:col-span-1 h-fit">
                     <div class="flex justify-between items-center mb-4">
-                        <h3 id="oooFormTitle" class="text-base font-semibold text-slate-800">Log Absence Request</h3>
-                        <button type="button" id="cancelOOOEdit" onclick="resetOOOForm()" class="text-xs text-slate-400 hover:text-slate-600 hidden underline">Cancel</button>
+                        <h3 id="oooFormTitle" class="text-base font-semibold text-slate-800">Log Absence</h3>
+                        <button type="button" id="cancelOOOEdit" onclick="resetOOOForm()" class="text-xs text-slate-400 hidden underline">Cancel</button>
                     </div>
                     <form id="oooForm" class="space-y-3">
                         <input type="hidden" id="oooEditingId">
                         <div>
-                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Fiscal Year (July - June)</label>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Fiscal Year</label>
                             <input type="number" id="oooFiscalYear" value="2027" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
                         </div>
                         <div>
@@ -283,22 +269,12 @@
                         </div>
                         <div class="grid grid-cols-2 gap-2">
                             <div>
-                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Leave Time</label>
-                                <input type="text" id="oooLeaveTime" value="8:00 AM" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Return Time</label>
-                                <input type="text" id="oooReturnTime" value="5:00 PM" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
                                 <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Est. Days Out</label>
                                 <input type="number" step="0.5" id="oooDaysOut" value="1.00" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">IRIS Code</label>
-                                <input type="text" id="oooIrisCode" placeholder="e.g., 26325klw" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                                <input type="text" id="oooIrisCode" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
                             </div>
                         </div>
                         <div>
@@ -310,15 +286,12 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Notes / Travel Purpose</label>
-                            <textarea id="oooNotes" rows="2" placeholder="Destination, mode and purpose..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"></textarea>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Notes</label>
+                            <textarea id="oooNotes" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"></textarea>
                         </div>
-                        <button type="submit" id="oooSubmitBtn" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-medium py-2 rounded-lg transition-colors shadow-sm text-sm">
-                            Save Absence Record
-                        </button>
+                        <button type="submit" id="oooSubmitBtn" class="w-full bg-teal-700 text-white font-medium py-2 rounded-lg text-sm">Save Absence</button>
                     </form>
                 </div>
-
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 lg:col-span-2">
                     <h3 class="text-base font-semibold text-slate-800 mb-4">Absence History</h3>
                     <div class="overflow-x-auto">
@@ -332,12 +305,98 @@
                                     <th class="pb-3 text-right">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody id="oooTableBody" class="divide-y divide-slate-100 text-sm">
-                                </tbody>
+                            <tbody id="oooTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
                         </table>
-                        <div id="oooEmptyState" class="text-center py-12 text-slate-400 text-sm hidden">
-                            No absence records logged for this person.
+                        <div id="oooEmptyState" class="text-center py-12 text-slate-400 text-sm hidden">No absence records.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="clinicWorkspace" class="hidden space-y-6">
+            <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div class="flex items-center gap-4">
+                    <button onclick="goBackHome()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold uppercase px-3 py-2 rounded-lg transition-colors">
+                        ← Back Home
+                    </button>
+                    <h2 id="clinicPersonTitle" class="text-xl font-bold text-slate-900"></h2>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="openClinicReportModal()" class="bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold uppercase px-4 py-2.5 rounded-xl transition-colors">
+                        Summary Report
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 lg:col-span-1 h-fit no-print">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 id="clinicFormTitle" class="text-base font-semibold text-slate-800">Log Clinic Change</h3>
+                        <button type="button" id="cancelClinicEdit" onclick="resetClinicForm()" class="text-xs text-slate-400 hidden underline">Cancel</button>
+                    </div>
+                    <form id="clinicForm" class="space-y-3">
+                        <input type="hidden" id="clinicEditingId">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Fiscal Year</label>
+                            <input type="number" id="clinicFiscalYear" value="2027" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
                         </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Clinic Name / Location</label>
+                            <input type="text" id="clinicNameInput" required placeholder="e.g., Turfland Clinic Room 3" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Change Type</label>
+                            <select id="clinicChangeType" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                                <option value="Schedule / Session Adjustment">Schedule / Session Adjustment</option>
+                                <option value="Room / Location Change">Room / Location Change</option>
+                                <option value="New Clinic Assignment">New Clinic Assignment</option>
+                                <option value="Cancellation / Closure">Cancellation / Closure</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Effective Date</label>
+                            <input type="date" id="clinicEffectiveDate" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Status</label>
+                            <select id="clinicStatus" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                                <option value="Pending">Pending Approval</option>
+                                <option value="Approved">Approved</option>
+                                <option value="Active">Active in Schedule</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Notes / Details</label>
+                            <textarea id="clinicNotes" rows="2" placeholder="Reason or coordination notes..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"></textarea>
+                        </div>
+                        <button type="submit" id="clinicSubmitBtn" class="w-full bg-sky-700 hover:bg-sky-800 text-white font-medium py-2 rounded-lg text-sm">Save Clinic Request</button>
+                    </form>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 lg:col-span-2">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-base font-semibold text-slate-800">Clinic Change History</h3>
+                        <span class="text-xs text-slate-400">Select requests to print individually</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-xs text-slate-400 font-semibold uppercase">
+                                    <th class="pb-3 w-10 text-center no-print">Print</th>
+                                    <th class="pb-3">Clinic & Change Type</th>
+                                    <th class="pb-3">Effective Date</th>
+                                    <th class="pb-3">Status</th>
+                                    <th class="pb-3 text-right no-print">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clinicTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                        <div id="clinicEmptyState" class="text-center py-12 text-slate-400 text-sm hidden">No clinic change requests logged.</div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t flex justify-end no-print">
+                        <button onclick="printSelectedClinics()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold uppercase px-4 py-2.5 rounded-xl transition-colors shadow-sm">
+                            Print Selected Requests
+                        </button>
                     </div>
                 </div>
             </div>
@@ -348,14 +407,39 @@
     <div id="oooReportModal" class="hidden fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
         <div class="bg-white rounded-2xl max-w-xl w-full p-6 space-y-4 shadow-xl">
             <div class="flex justify-between items-center border-b pb-3">
-                <h3 class="text-lg font-bold text-slate-900">Absence Hours & Days Breakdown by Fiscal Year</h3>
-                <button onclick="closeOOOReportModal()" class="text-slate-400 hover:text-slate-600 font-bold">✕</button>
+                <h3 class="text-lg font-bold text-slate-900">Absence Summary Report</h3>
+                <button onclick="closeOOOReportModal()" class="text-slate-400 font-bold">✕</button>
             </div>
-            <div id="oooReportContent" class="space-y-3 max-h-96 overflow-y-auto text-sm">
-                </div>
+            <div id="oooReportContent" class="space-y-3 max-h-96 overflow-y-auto text-sm"></div>
             <div class="flex justify-end pt-3 border-t">
-                <button onclick="closeOOOReportModal()" class="bg-slate-800 text-white px-4 py-2 rounded-lg text-xs font-semibold uppercase">Close Report</button>
+                <button onclick="closeOOOReportModal()" class="bg-slate-800 text-white px-4 py-2 rounded-lg text-xs font-semibold uppercase">Close</button>
             </div>
+        </div>
+    </div>
+
+    <div id="clinicReportModal" class="hidden fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 space-y-4 shadow-xl">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="text-lg font-bold text-slate-900">Clinic Changes Summary Report</h3>
+                <button onclick="closeClinicReportModal()" class="text-slate-400 font-bold">✕</button>
+            </div>
+            <div id="clinicReportContent" class="space-y-3 max-h-96 overflow-y-auto text-sm"></div>
+            <div class="flex justify-end pt-3 border-t">
+                <button onclick="closeClinicReportModal()" class="bg-slate-800 text-white px-4 py-2 rounded-lg text-xs font-semibold uppercase">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="printContainer" class="print-only p-8 bg-white max-w-2xl mx-auto">
+        <div class="text-center border-b pb-4 mb-6">
+            <h1 class="text-xl font-bold uppercase tracking-wider text-slate-900">UK HealthCare • DFCM Department</h1>
+            <p class="text-sm font-semibold text-sky-700 mt-1">Official Clinic Change Request Form</p>
+        </div>
+        <div id="printSlipContent" class="space-y-4 text-sm text-slate-800">
+            </div>
+        <div class="mt-12 pt-8 border-t grid grid-cols-2 gap-8 text-xs text-slate-500">
+            <div>Provider / Faculty Signature: <span class="block border-b border-slate-400 mt-6"></span></div>
+            <div>Department Administration: <span class="block border-b border-slate-400 mt-6"></span></div>
         </div>
     </div>
 
@@ -373,20 +457,17 @@
         const expenseWorkspace = document.getElementById('expenseWorkspace');
         const detailsWorkspace = document.getElementById('detailsWorkspace');
         const oooWorkspace = document.getElementById('oooWorkspace');
+        const clinicWorkspace = document.getElementById('clinicWorkspace');
         const homePersonSelect = document.getElementById('homePersonSelect');
         const teamList = document.getElementById('teamList');
 
-        // Fetch team members with direct visible error reporting
         async function fetchTeamMembers() {
             try {
                 const { data, error } = await _supabase.from('team_members').select('*').order('name', { ascending: true });
-                
                 if (error) {
-                    console.error("Supabase error fetching team members:", error);
                     homePersonSelect.innerHTML = `<option value="" disabled selected>DB Error: ${error.message}</option>`;
                     return;
                 }
-
                 window.teamMembersList = data || [];
                 homePersonSelect.innerHTML = '<option value="" disabled selected>Choose team member...</option>';
                 teamList.innerHTML = '';
@@ -402,16 +483,15 @@
                         li.className = 'flex justify-between items-center bg-white px-3 py-2 rounded-lg border border-slate-100 shadow-sm';
                         li.innerHTML = `
                             <span class="font-medium text-slate-700 text-sm">${m.name}</span>
-                            <button onclick="deleteMember(${m.id})" class="text-rose-500 hover:text-rose-700 text-xs font-bold px-2 py-1 bg-rose-50 hover:bg-rose-100 rounded transition-colors">Delete</button>
+                            <button onclick="deleteMember(${m.id})" class="text-rose-500 hover:text-rose-700 text-xs font-bold px-2 py-1 bg-rose-50 rounded">Delete</button>
                         `;
                         teamList.appendChild(li);
                     });
                 } else {
-                    homePersonSelect.innerHTML = '<option value="" disabled selected>No personnel found in table</option>';
+                    homePersonSelect.innerHTML = '<option value="" disabled selected>No personnel found</option>';
                     teamList.innerHTML = '<li class="text-slate-400 text-xs italic">No personnel added yet.</li>';
                 }
             } catch (err) {
-                console.error("Network or script error:", err);
                 homePersonSelect.innerHTML = `<option value="" disabled selected>Exception: ${err.message}</option>`;
             }
         }
@@ -439,6 +519,10 @@
                 document.getElementById('oooPersonTitle').textContent = `Out of Office: ${activePerson}`;
                 oooWorkspace.classList.remove('hidden');
                 fetchOOO();
+            } else if (mode === 'clinic') {
+                document.getElementById('clinicPersonTitle').textContent = `Change in Clinics: ${activePerson}`;
+                clinicWorkspace.classList.remove('hidden');
+                fetchClinicChanges();
             }
         }
 
@@ -448,11 +532,12 @@
             expenseWorkspace.classList.add('hidden');
             detailsWorkspace.classList.add('hidden');
             oooWorkspace.classList.add('hidden');
+            clinicWorkspace.classList.add('hidden');
             selectionScreen.classList.remove('hidden');
             fetchTeamMembers();
         }
 
-        // --- PERSONAL DETAILS LOGIC ---
+        // --- PERSONAL DETAILS ---
         function loadPersonalDetails() {
             if (!activeMemberRecord) return;
             document.getElementById('personEmail').value = activeMemberRecord.email || '';
@@ -465,7 +550,6 @@
         document.getElementById('detailsForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!activeMemberRecord) return;
-
             const updateData = {
                 email: document.getElementById('personEmail').value,
                 phone: document.getElementById('personPhone').value,
@@ -473,32 +557,28 @@
                 is_active: document.getElementById('personActive').value === 'true',
                 notes: document.getElementById('personNotes').value
             };
-
             const { error } = await _supabase.from('team_members').update(updateData).eq('id', activeMemberRecord.id);
             if (!error) {
                 alert('Personal details updated successfully!');
                 Object.assign(activeMemberRecord, updateData);
             } else {
-                alert('Error saving personal details. Make sure your team_members columns match.');
+                alert('Error saving personal details.');
             }
         });
 
-        // --- EXPENSES LOGIC ---
+        // --- EXPENSES ---
         document.getElementById('itemDate').valueAsDate = new Date();
-
         async function fetchPurchases() {
             const { data } = await _supabase.from('purchases').select('*').order('created_at', { ascending: false });
             window.allPurchases = data || [];
             renderPersonExpenses();
         }
-
         function renderPersonExpenses() {
             if (!activePerson) return;
             const body = document.getElementById('personTableBody');
             body.innerHTML = '';
             let total = 0;
             const personPurchases = window.allPurchases.filter(p => p.buyer === activePerson);
-
             if (personPurchases.length === 0) {
                 document.getElementById('emptyState').classList.remove('hidden');
             } else {
@@ -525,13 +605,9 @@
             }
             document.getElementById('personGrandTotal').textContent = `$${total.toFixed(2)}`;
         }
-
         document.getElementById('purchaseForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const editId = document.getElementById('editingId').value;
-            const submitBtn = document.getElementById('submitBtn');
-            submitBtn.textContent = "Saving...";
-
             const data = {
                 buyer: activePerson,
                 item: document.getElementById('itemName').value,
@@ -544,26 +620,9 @@
                 notes: document.getElementById('itemNotes').value,
                 created_at: new Date(document.getElementById('itemDate').value).toISOString()
             };
-
-            let error;
-            if (editId) {
-                let res = await _supabase.from('purchases').update(data).eq('id', editId);
-                error = res.error;
-            } else {
-                let res = await _supabase.from('purchases').insert([data]);
-                error = res.error;
-            }
-
-            submitBtn.textContent = editId ? "Update Expense" : "Add Expense";
-
-            if (!error) {
-                resetExpenseForm();
-                fetchPurchases();
-            } else {
-                alert('Error saving record.');
-            }
+            let error = editId ? (await _supabase.from('purchases').update(data).eq('id', editId)).error : (await _supabase.from('purchases').insert([data])).error;
+            if (!error) { resetExpenseForm(); fetchPurchases(); } else { alert('Error saving expense.'); }
         });
-
         window.startEditExpense = function(id) {
             const item = window.allPurchases.find(p => p.id === id);
             if (!item) return;
@@ -577,11 +636,10 @@
             document.getElementById('payStatus').value = item.pay_status || '';
             document.getElementById('itemNotes').value = item.notes || '';
             if (item.created_at) document.getElementById('itemDate').value = item.created_at.split('T')[0];
-            document.getElementById('formTitle').textContent = "Edit Expense Entry";
+            document.getElementById('formTitle').textContent = "Edit Expense";
             document.getElementById('submitBtn').textContent = "Update Expense";
             document.getElementById('cancelEditBtn').classList.remove('hidden');
         }
-
         window.resetExpenseForm = function() {
             document.getElementById('purchaseForm').reset();
             document.getElementById('editingId').value = '';
@@ -590,7 +648,6 @@
             document.getElementById('submitBtn').textContent = "Add Expense";
             document.getElementById('cancelEditBtn').classList.add('hidden');
         }
-
         async function deleteExpense(id) {
             if (confirm('Delete this record?')) {
                 const { error } = await _supabase.from('purchases').delete().eq('id', id);
@@ -598,13 +655,12 @@
             }
         }
 
-        // --- OUT OF OFFICE (OOO) LOGIC ---
+        // --- OUT OF OFFICE ---
         async function fetchOOO() {
             const { data } = await _supabase.from('out_of_office').select('*').eq('person_name', activePerson).order('leave_date', { ascending: false });
             window.allOOO = data || [];
             renderOOOTable();
         }
-
         function renderOOOTable() {
             const body = document.getElementById('oooTableBody');
             body.innerHTML = '';
@@ -621,7 +677,7 @@
                         </td>
                         <td class="py-3 text-xs font-mono">${o.fiscal_year}</td>
                         <td class="py-3 font-bold text-teal-700">${o.days_out} days</td>
-                        <td class="py-3"><span class="bg-teal-50 text-teal-700 text-xs px-2 py-1 rounded font-medium">${o.status}</span></td>
+                        <td class="py-3"><span class="bg-teal-50 text-teal-700 text-xs px-2 py-1 rounded">${o.status}</span></td>
                         <td class="py-3 text-right space-x-1">
                             <button onclick="startEditOOO(${o.id})" class="text-indigo-600 text-xs bg-indigo-50 px-2 py-1 rounded">Edit</button>
                             <button onclick="deleteOOO(${o.id})" class="text-rose-500 text-xs bg-rose-50 px-2 py-1 rounded">Delete</button>
@@ -631,7 +687,6 @@
                 });
             }
         }
-
         document.getElementById('oooForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const editId = document.getElementById('oooEditingId').value;
@@ -641,31 +696,14 @@
                 absence_type: document.getElementById('oooAbsenceType').value,
                 leave_date: document.getElementById('oooLeaveDate').value,
                 return_date: document.getElementById('oooReturnDate').value,
-                leave_time: document.getElementById('oooLeaveTime').value,
-                return_time: document.getElementById('oooReturnTime').value,
                 days_out: parseFloat(document.getElementById('oooDaysOut').value) || 0,
                 iris_code: document.getElementById('oooIrisCode').value,
                 status: document.getElementById('oooStatus').value,
                 notes: document.getElementById('oooNotes').value
             };
-
-            let error;
-            if (editId) {
-                let res = await _supabase.from('out_of_office').update(data).eq('id', editId);
-                error = res.error;
-            } else {
-                let res = await _supabase.from('out_of_office').insert([data]);
-                error = res.error;
-            }
-
-            if (!error) {
-                resetOOOForm();
-                fetchOOO();
-            } else {
-                alert('Error saving absence record.');
-            }
+            let error = editId ? (await _supabase.from('out_of_office').update(data).eq('id', editId)).error : (await _supabase.from('out_of_office').insert([data])).error;
+            if (!error) { resetOOOForm(); fetchOOO(); } else { alert('Error saving absence.'); }
         });
-
         window.startEditOOO = function(id) {
             const item = window.allOOO.find(o => o.id === id);
             if (!item) return;
@@ -674,37 +712,31 @@
             document.getElementById('oooAbsenceType').value = item.absence_type || 'CME';
             document.getElementById('oooLeaveDate').value = item.leave_date || '';
             document.getElementById('oooReturnDate').value = item.return_date || '';
-            document.getElementById('oooLeaveTime').value = item.leave_time || '8:00 AM';
-            document.getElementById('oooReturnTime').value = item.return_time || '5:00 PM';
             document.getElementById('oooDaysOut').value = item.days_out || 1.0;
             document.getElementById('oooIrisCode').value = item.iris_code || '';
             document.getElementById('oooStatus').value = item.status || 'Pending';
             document.getElementById('oooNotes').value = item.notes || '';
-            document.getElementById('oooFormTitle').textContent = "Edit Absence Record";
+            document.getElementById('oooFormTitle').textContent = "Edit Absence";
             document.getElementById('oooSubmitBtn').textContent = "Update Absence";
             document.getElementById('cancelOOOEdit').classList.remove('hidden');
         }
-
         window.resetOOOForm = function() {
             document.getElementById('oooForm').reset();
             document.getElementById('oooEditingId').value = '';
-            document.getElementById('oooFormTitle').textContent = "Log Absence Request";
-            document.getElementById('oooSubmitBtn').textContent = "Save Absence Record";
+            document.getElementById('oooFormTitle').textContent = "Log Absence";
+            document.getElementById('oooSubmitBtn').textContent = "Save Absence";
             document.getElementById('cancelOOOEdit').classList.add('hidden');
         }
-
         async function deleteOOO(id) {
-            if (confirm('Delete this absence record?')) {
+            if (confirm('Delete this record?')) {
                 const { error } = await _supabase.from('out_of_office').delete().eq('id', id);
                 if (!error) fetchOOO();
             }
         }
-
         window.openOOOReportModal = function() {
             const modal = document.getElementById('oooReportModal');
             const content = document.getElementById('oooReportContent');
             modal.classList.remove('hidden');
-
             const summary = {};
             window.allOOO.forEach(o => {
                 const fy = o.fiscal_year || '2027';
@@ -713,20 +745,12 @@
                 if (!summary[fy].types[o.absence_type]) summary[fy].types[o.absence_type] = 0;
                 summary[fy].types[o.absence_type] += parseFloat(o.days_out || 0);
             });
-
-            let html = `<h4 class="font-bold text-slate-800">Absence Summary Report for ${activePerson}</h4>`;
+            let html = `<h4 class="font-bold text-slate-800">Absence Summary for ${activePerson}</h4>`;
             if (Object.keys(summary).length === 0) {
-                html += `<p class="text-slate-400 italic">No records found to summarize.</p>`;
+                html += `<p class="text-slate-400 italic">No records found.</p>`;
             } else {
                 for (const [fy, data] of Object.entries(summary)) {
-                    html += `
-                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
-                            <div class="flex justify-between font-bold text-slate-900 border-b pb-1 mb-2">
-                                <span>Fiscal Year: ${fy}</span>
-                                <span class="text-teal-700">${data.totalDays} Total Days Out</span>
-                            </div>
-                            <ul class="space-y-1 text-xs text-slate-600">
-                    `;
+                    html += `<div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><div class="flex justify-between font-bold text-slate-900 border-b pb-1 mb-2"><span>FY: ${fy}</span><span class="text-teal-700">${data.totalDays} Total Days</span></div><ul class="space-y-1 text-xs text-slate-600">`;
                     for (const [type, days] of Object.entries(data.types)) {
                         html += `<li class="flex justify-between"><span>• ${type}:</span> <span class="font-semibold">${days} days</span></li>`;
                     }
@@ -735,24 +759,173 @@
             }
             content.innerHTML = html;
         }
+        window.closeOOOReportModal = function() { document.getElementById('oooReportModal').classList.add('hidden'); }
 
-        window.closeOOOReportModal = function() {
-            document.getElementById('oooReportModal').classList.add('hidden');
+        // --- CHANGE IN CLINICS ---
+        document.getElementById('clinicEffectiveDate').valueAsDate = new Date();
+        async function fetchClinicChanges() {
+            const { data } = await _supabase.from('clinic_changes').select('*').eq('person_name', activePerson).order('effective_date', { ascending: false });
+            window.allClinicChanges = data || [];
+            renderClinicTable();
         }
+        function renderClinicTable() {
+            const body = document.getElementById('clinicTableBody');
+            body.innerHTML = '';
+            if (window.allClinicChanges.length === 0) {
+                document.getElementById('clinicEmptyState').classList.remove('hidden');
+            } else {
+                document.getElementById('clinicEmptyState').classList.add('hidden');
+                window.allClinicChanges.forEach(c => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td class="py-3 text-center no-print">
+                            <input type="checkbox" class="clinic-select-checkbox rounded text-sky-600 focus:ring-sky-500 h-4 w-4" value="${c.id}">
+                        </td>
+                        <td class="py-3 pr-3">
+                            <span class="font-medium text-slate-900 block">${c.clinic_name}</span>
+                            <span class="text-xs text-sky-700 font-semibold block">${c.change_type}</span>
+                        </td>
+                        <td class="py-3 text-xs">${c.effective_date || ''} (FY: ${c.fiscal_year})</td>
+                        <td class="py-3"><span class="bg-sky-50 text-sky-700 text-xs px-2 py-1 rounded font-medium">${c.status}</span></td>
+                        <td class="py-3 text-right space-x-1 no-print">
+                            <button onclick="printSingleClinic(${c.id})" class="text-slate-700 text-xs bg-slate-100 px-2 py-1 rounded hover:bg-slate-200">Print Slip</button>
+                            <button onclick="startEditClinic(${c.id})" class="text-indigo-600 text-xs bg-indigo-50 px-2 py-1 rounded">Edit</button>
+                            <button onclick="deleteClinic(${c.id})" class="text-rose-500 text-xs bg-rose-50 px-2 py-1 rounded">Delete</button>
+                        </td>
+                    `;
+                    body.appendChild(row);
+                });
+            }
+        }
+        document.getElementById('clinicForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const editId = document.getElementById('clinicEditingId').value;
+            const data = {
+                person_name: activePerson,
+                fiscal_year: parseInt(document.getElementById('clinicFiscalYear').value, 10) || 2027,
+                clinic_name: document.getElementById('clinicNameInput').value,
+                change_type: document.getElementById('clinicChangeType').value,
+                effective_date: document.getElementById('clinicEffectiveDate').value,
+                status: document.getElementById('clinicStatus').value,
+                notes: document.getElementById('clinicNotes').value
+            };
+            let error = editId ? (await _supabase.from('clinic_changes').update(data).eq('id', editId)).error : (await _supabase.from('clinic_changes').insert([data])).error;
+            if (!error) { resetClinicForm(); fetchClinicChanges(); } else { alert('Error saving clinic request.'); }
+        });
+        window.startEditClinic = function(id) {
+            const item = window.allClinicChanges.find(c => c.id === id);
+            if (!item) return;
+            document.getElementById('clinicEditingId').value = item.id;
+            document.getElementById('clinicFiscalYear').value = item.fiscal_year || 2027;
+            document.getElementById('clinicNameInput').value = item.clinic_name || '';
+            document.getElementById('clinicChangeType').value = item.change_type || 'Schedule / Session Adjustment';
+            document.getElementById('clinicEffectiveDate').value = item.effective_date || '';
+            document.getElementById('clinicStatus').value = item.status || 'Pending';
+            document.getElementById('clinicNotes').value = item.notes || '';
+            document.getElementById('clinicFormTitle').textContent = "Edit Clinic Change";
+            document.getElementById('clinicSubmitBtn').textContent = "Update Request";
+            document.getElementById('cancelClinicEdit').classList.remove('hidden');
+        }
+        window.resetClinicForm = function() {
+            document.getElementById('clinicForm').reset();
+            document.getElementById('clinicEditingId').value = '';
+            document.getElementById('clinicEffectiveDate').valueAsDate = new Date();
+            document.getElementById('clinicFormTitle').textContent = "Log Clinic Change";
+            document.getElementById('clinicSubmitBtn').textContent = "Save Clinic Request";
+            document.getElementById('cancelClinicEdit').classList.add('hidden');
+        }
+        async function deleteClinic(id) {
+            if (confirm('Delete this request?')) {
+                const { error } = await _supabase.from('clinic_changes').delete().eq('id', id);
+                if (!error) fetchClinicChanges();
+            }
+        }
+        window.printSingleClinic = function(id) {
+            const item = window.allClinicChanges.find(c => c.id === id);
+            if (!item) return;
+            document.getElementById('printSlipContent').innerHTML = `
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                    <div class="grid grid-cols-2 gap-2 text-xs text-slate-500 uppercase font-semibold">
+                        <div>Faculty / Provider: <span class="text-slate-900 block font-bold text-sm">${activePerson}</span></div>
+                        <div>Fiscal Year: <span class="text-slate-900 block font-bold text-sm">${item.fiscal_year}</span></div>
+                    </div>
+                    <div>
+                        <span class="text-xs uppercase font-semibold text-slate-500">Clinic Name & Location:</span>
+                        <p class="text-base font-bold text-slate-900">${item.clinic_name}</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <span class="text-xs uppercase font-semibold text-slate-500">Change Type:</span>
+                            <p class="font-medium text-sky-700">${item.change_type}</p>
+                        </div>
+                        <div>
+                            <span class="text-xs uppercase font-semibold text-slate-500">Effective Date:</span>
+                            <p class="font-medium text-slate-900">${item.effective_date}</p>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="text-xs uppercase font-semibold text-slate-500">Status:</span>
+                        <p class="font-medium text-slate-900">${item.status}</p>
+                    </div>
+                    <div>
+                        <span class="text-xs uppercase font-semibold text-slate-500">Notes / Details:</span>
+                        <p class="text-slate-700 bg-white p-3 rounded-lg border text-sm mt-1">${item.notes || 'None provided.'}</p>
+                    </div>
+                </div>
+            `;
+            window.print();
+        }
+        window.printSelectedClinics = function() {
+            const checkedBoxes = document.querySelectorAll('.clinic-select-checkbox:checked');
+            if (checkedBoxes.length === 0) {
+                alert('Please select at least one clinic request using the checkboxes in the table to print.');
+                return;
+            }
+            let html = `<h3 class="font-bold text-base text-slate-900 mb-4">Clinic Change Requests for ${activePerson}</h3><div class="space-y-4">`;
+            checkedBoxes.forEach(cb => {
+                const item = window.allClinicChanges.find(c => c.id == cb.value);
+                if (item) {
+                    html += `
+                        <div class="p-3 border rounded-lg bg-slate-50 space-y-1 text-xs">
+                            <div class="flex justify-between font-bold text-slate-900 text-sm">
+                                <span>${item.clinic_name}</span>
+                                <span class="text-sky-700">${item.effective_date}</span>
+                            </div>
+                            <div><b>Type:</b> ${item.change_type} | <b>Status:</b> ${item.status} | <b>FY:</b> ${item.fiscal_year}</div>
+                            <div><b>Notes:</b> ${item.notes || 'None'}</div>
+                        </div>
+                    `;
+                }
+            });
+            html += `</div>`;
+            document.getElementById('printSlipContent').innerHTML = html;
+            window.print();
+        }
+        window.openClinicReportModal = function() {
+            const modal = document.getElementById('clinicReportModal');
+            const content = document.getElementById('clinicReportContent');
+            modal.classList.remove('hidden');
+            let html = `<h4 class="font-bold text-slate-800">All Clinic Changes for ${activePerson}</h4>`;
+            if (window.allClinicChanges.length === 0) {
+                html += `<p class="text-slate-400 italic">No records found.</p>`;
+            } else {
+                html += `<ul class="space-y-2">`;
+                window.allClinicChanges.forEach(c => {
+                    html += `<li class="bg-slate-50 p-2.5 rounded-lg border text-xs"><b>${c.effective_date}</b> - ${c.clinic_name} (${c.change_type}) - <span class="text-sky-700 font-semibold">${c.status}</span></li>`;
+                });
+                html += `</ul>`;
+            }
+            content.innerHTML = html;
+        }
+        window.closeClinicReportModal = function() { document.getElementById('clinicReportModal').classList.add('hidden'); }
 
-        // --- PERSONNEL DATABASE MANAGEMENT ---
+        // --- PERSONNEL ---
         document.getElementById('memberForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const nameInput = document.getElementById('newMemberName');
             const { error } = await _supabase.from('team_members').insert([{ name: nameInput.value.trim() }]);
-            if (!error) {
-                nameInput.value = '';
-                fetchTeamMembers();
-            } else {
-                alert('Could not add team member.');
-            }
+            if (!error) { nameInput.value = ''; fetchTeamMembers(); } else { alert('Could not add member.'); }
         });
-
         async function deleteMember(id) {
             if (confirm('Delete this person?')) {
                 const { error } = await _supabase.from('team_members').delete().eq('id', id);
