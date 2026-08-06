@@ -1,5 +1,5 @@
 async function fetchOOO() {
-    if (!_supabase || !activePerson) return;
+    if (!window._supabase || !activePerson) return;
     const { data } = await _supabase
         .from('out_of_office')
         .select('*')
@@ -42,7 +42,6 @@ function renderOOOTable() {
     }
 }
 
-// Attach the form listener safely (only if the element exists)
 function setupOOOForm() {
     const form = document.getElementById('oooForm');
     if (!form || form.dataset.listenerAttached) return;
@@ -86,7 +85,6 @@ function setupOOOForm() {
     form.dataset.listenerAttached = 'true';
 }
 
-// Call this after login / when the workspace is shown
 window.setupOOOForm = setupOOOForm;
 
 window.startEditOOO = function (id) {
@@ -110,10 +108,14 @@ window.startEditOOO = function (id) {
 window.resetOOOForm = function () {
     const form = document.getElementById('oooForm');
     if (form) form.reset();
-    document.getElementById('oooEditingId').value = '';
-    document.getElementById('oooFormTitle').textContent = "Log Absence";
-    document.getElementById('oooSubmitBtn').textContent = "Save Absence";
-    document.getElementById('cancelOOOEdit').classList.add('hidden');
+    const editingId = document.getElementById('oooEditingId');
+    if (editingId) editingId.value = '';
+    const titleEl = document.getElementById('oooFormTitle');
+    if (titleEl) titleEl.textContent = "Log Absence";
+    const btnEl = document.getElementById('oooSubmitBtn');
+    if (btnEl) btnEl.textContent = "Save Absence";
+    const cancelEl = document.getElementById('cancelOOOEdit');
+    if (cancelEl) cancelEl.classList.add('hidden');
 };
 
 async function deleteOOO(id) {
@@ -122,6 +124,4 @@ async function deleteOOO(id) {
     if (!error) fetchOOO();
 }
 
-// Try to set up the form when the script loads (safe)
 document.addEventListener('DOMContentLoaded', setupOOOForm);
-// Also expose it so we can call it after login if needed

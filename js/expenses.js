@@ -1,6 +1,11 @@
-document.getElementById('itemDate').valueAsDate = new Date();
+// Safely set date helper when DOM is loaded
+document.addEventListener('DOMContentLoaded', () => {
+    const itemDateEl = document.getElementById('itemDate');
+    if (itemDateEl) itemDateEl.valueAsDate = new Date();
+});
 
 async function fetchPurchases() {
+    if (!window._supabase) return;
     const { data } = await _supabase.from('purchases').select('*').order('created_at', { ascending: false });
     window.allPurchases = data || [];
     renderPersonExpenses();
@@ -9,13 +14,17 @@ async function fetchPurchases() {
 function renderPersonExpenses() {
     if (!activePerson) return;
     const body = document.getElementById('personTableBody');
+    if (!body) return;
+    
     body.innerHTML = '';
     let total = 0;
-    const personPurchases = window.allPurchases.filter(p => p.buyer === activePerson);
+    const personPurchases = (window.allPurchases || []).filter(p => p.buyer === activePerson);
+    const emptyState = document.getElementById('emptyState');
+    
     if (personPurchases.length === 0) {
-        document.getElementById('emptyState').classList.remove('hidden');
+        if (emptyState) emptyState.classList.remove('hidden');
     } else {
-        document.getElementById('emptyState').classList.add('hidden');
+        if (emptyState) emptyState.classList.add('hidden');
         personPurchases.forEach(p => {
             total += parseFloat(p.cost || 0);
             const row = document.createElement('tr');
@@ -36,43 +45,50 @@ function renderPersonExpenses() {
             body.appendChild(row);
         });
     }
-    document.getElementById('personGrandTotal').textContent = `$${total.toFixed(2)}`;
+    const grandTotal = document.getElementById('personGrandTotal');
+    if (grandTotal) grandTotal.textContent = `$${total.toFixed(2)}`;
 }
 
-document.getElementById('purchaseForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const editId = document.getElementById('editingId').value;
-    const ccValue = document.getElementById('costCenterInput').value.trim();
-    const validCc = window.costCentersList.some(c => String(c.cost_center_number) === String(ccValue));
-    if (!validCc) {
-        alert('Please select a valid authorized cost center from the dropdown list.');
-        return;
-    }
-    const data = {
-        buyer: activePerson,
-        item: document.getElementById('itemName').value,
-        cost: parseFloat(document.getElementById('itemCost').value),
-        category: document.getElementById('itemCategory').value,
-        pay_type: document.getElementById('payType').value,
-        cost_center: ccValue,
-        fiscal_year: parseInt(document.getElementById('fiscalYear').value, 10) || 2027,
-        pay_status: document.getElementById('payStatus').value,
-        notes: document.getElementById('itemNotes').value,
-        created_at: new Date(document.getElementById('itemDate').value).toISOString()
-    };
-    let error = editId
-        ? (await _supabase.from('purchases').update(data).eq('id', editId)).error
-        : (await _supabase.from('purchases').insert([data])).error;
-    if (!error) {
-        resetExpenseForm();
-        fetchPurchases();
-    } else {
-        alert('Error saving expense.');
+document.addEventListener('DOMContentLoaded', () => {
+    const purchaseForm = document.getElementById('purchaseForm');
+    if (purchaseForm && !purchaseForm.dataset.listenerAttached) {
+        purchaseForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const editId = document.getElementById('editingId')?.value;
+            const ccValue = document.getElementById('costCenterInput')?.value.trim();
+            const validCc = (window.costCentersList || []).some(c => String(c.cost_center_number) === String(ccValue));
+            if (!validCc) {
+                alert('Please select a valid authorized cost center from the dropdown list.');
+                return;
+            }
+            const data = {
+                buyer: activePerson,
+                item: document.getElementById('itemName')?.value,
+                cost: parseFloat(document.getElementById('itemCost')?.value) || 0,
+                category: document.getElementById('itemCategory')?.value,
+                pay_type: document.getElementById('payType')?.value,
+                cost_center: ccValue,
+                fiscal_year: parseInt(document.getElementById('fiscalYear')?.value, 10) || 2027,
+                pay_status: document.getElementById('payStatus')?.value,
+                notes: document.getElementById('itemNotes')?.value,
+                created_at: new Date(document.getElementById('itemDate')?.value || Date.now()).toISOString()
+            };
+            let error = editId
+                ? (await _supabase.from('purchases').update(data).eq('id', editId)).error
+                : (await _supabase.from('purchases').insert([data])).error;
+            if (!error) {
+                resetExpenseForm();
+                fetchPurchases();
+            } else {
+                alert('Error saving expense.');
+            }
+        });
+        purchaseForm.dataset.listenerAttached = 'true';
     }
 });
 
 window.startEditExpense = function (id) {
-    const item = window.allPurchases.find(p => p.id === id);
+    const item = (window.allPurchases || []).find(p => p.id === id);
     if (!item) return;
     document.getElementById('editingId').value = item.id;
     document.getElementById('itemName').value = item.item || '';
@@ -90,12 +106,18 @@ window.startEditExpense = function (id) {
 };
 
 window.resetExpenseForm = function () {
-    document.getElementById('purchaseForm').reset();
-    document.getElementById('editingId').value = '';
-    document.getElementById('itemDate').valueAsDate = new Date();
-    document.getElementById('formTitle').textContent = "Post New Expense";
-    document.getElementById('submitBtn').textContent = "Add Expense";
-    document.getElementById('cancelEditBtn').classList.add('hidden');
+    const form = document.getElementById('purchaseForm');
+    if (form) form.reset();
+    const editingId = document.getElementById('editingId');
+    if (editingId) editingId.value = '';
+    const itemDate = document.getElementById('itemDate');
+    if (itemDate) itemDate.valueAsDate = new Date();
+    const formTitle = document.getElementById('formTitle');
+    if (formTitle) formTitle.textContent = "Post New Expense";
+    const submitBtn = document.getElementById('submitBtn');
+    if (submitBtn) submitBtn.textContent = "Add Expense";
+    const cancelEditBtn = document.getElementById('cancelEditBtn');
+    if (cancelEditBtn) cancelEditBtn.classList.add('hidden');
 };
 
 async function deleteExpense(id) {

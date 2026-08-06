@@ -8,7 +8,7 @@ function getEl(id) {
 }
 
 function hideAllWorkspaces() {
-    // Added 'accountWorkspace' here so it properly clears when switching views
+    // Added 'accountWorkspace' here so it clears properly when navigating
     ['expenseWorkspace', 'detailsWorkspace', 'oooWorkspace', 'clinicWorkspace', 'accountWorkspace'].forEach(id => {
         const el = getEl(id);
         if (el) el.classList.add('hidden');
@@ -102,7 +102,7 @@ window.goBackHome = function () {
     }
     activePerson = null;
     activeMemberRecord = null;
-    hideAllWorkspaces(); // This will now automatically hide 'accountWorkspace' too!
+    hideAllWorkspaces(); // Safely hides the account settings screen and all person workspaces
     
     const workspaceHeader = getEl('workspaceHeader');
     const selectionScreen = getEl('selectionScreen');
