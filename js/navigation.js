@@ -8,7 +8,8 @@ function getEl(id) {
 }
 
 function hideAllWorkspaces() {
-    ['expenseWorkspace', 'detailsWorkspace', 'oooWorkspace', 'clinicWorkspace'].forEach(id => {
+    // Added 'accountWorkspace' here so it properly clears when switching views
+    ['expenseWorkspace', 'detailsWorkspace', 'oooWorkspace', 'clinicWorkspace', 'accountWorkspace'].forEach(id => {
         const el = getEl(id);
         if (el) el.classList.add('hidden');
     });
@@ -77,20 +78,20 @@ window.switchWorkspace = function (mode) {
         if (el) el.classList.remove('hidden');
         if (typeof fetchPurchases === 'function') fetchPurchases();
     } else if (mode === 'details') {
-   	 if (typeof setupDetailsForm === 'function') setupDetailsForm();
-   	 if (typeof loadPersonalDetails === 'function') loadPersonalDetails();
-    	const el = getEl('detailsWorkspace');
-   	 if (el) el.classList.remove('hidden');
+        if (typeof setupDetailsForm === 'function') setupDetailsForm();
+        if (typeof loadPersonalDetails === 'function') loadPersonalDetails();
+        const el = getEl('detailsWorkspace');
+        if (el) el.classList.remove('hidden');
     } else if (mode === 'ooo') {
-    	const el = getEl('oooWorkspace');
-    	if (el) el.classList.remove('hidden');
-    	if (typeof setupOOOForm === 'function') setupOOOForm();
-    	if (typeof fetchOOO === 'function') fetchOOO();
+        const el = getEl('oooWorkspace');
+        if (el) el.classList.remove('hidden');
+        if (typeof setupOOOForm === 'function') setupOOOForm();
+        if (typeof fetchOOO === 'function') fetchOOO();
     } else if (mode === 'clinic') {
-    	const el = getEl('clinicWorkspace');
-    	if (el) el.classList.remove('hidden');
-    	if (typeof setupClinicForm === 'function') setupClinicForm();
-    	if (typeof fetchClinicChanges === 'function') fetchClinicChanges();
+        const el = getEl('clinicWorkspace');
+        if (el) el.classList.remove('hidden');
+        if (typeof setupClinicForm === 'function') setupClinicForm();
+        if (typeof fetchClinicChanges === 'function') fetchClinicChanges();
     }
 };
 
@@ -101,7 +102,7 @@ window.goBackHome = function () {
     }
     activePerson = null;
     activeMemberRecord = null;
-    hideAllWorkspaces();
+    hideAllWorkspaces(); // This will now automatically hide 'accountWorkspace' too!
     
     const workspaceHeader = getEl('workspaceHeader');
     const selectionScreen = getEl('selectionScreen');
