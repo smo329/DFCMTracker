@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DFCM Department Purchase, OOO & Clinic Tracker</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-amber-50/40 min-h-screen text-slate-800">
+
+    <div class="max-w-6xl mx-auto p-4 sm:p-8">
+        
+        <!-- ========== HOME / SELECTION SCREEN ========== -->
+        <div id="selectionScreen" class="max-w-xl mx-auto mt-12 bg-white p-8 rounded-2xl shadow-md border border-slate-200 no-print space-y-6">
+            <div class="text-center">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">UK HealthCare • DFCM Department</span>
+                <h1 class="text-2xl font-bold text-slate-900 mt-1">Select a Person</h1>
+                <p class="text-sm text-slate-500 mt-1">Type in the box to filter or choose a person to manage expenses, profile info, absences, or clinic changes.</p>
+            </div>
+
+            <div class="space-y-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Select or Type a Person:</label>
+                    <input 
+                        type="text" 
+                        id="homePersonSelect" 
+                        list="personnel-datalist" 
+                        placeholder="Type name to search..." 
+                        autocomplete="off"
+                        class="w-full px-4 py-3 border border-slate-300 rounded-xl bg-white text-base font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    >
+                    <datalist id="personnel-datalist"></datalist>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <button onclick="enterPersonWorkspace('expenses')" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-2 rounded-xl transition-colors shadow-sm text-xs text-center">
+                        Expenses
+                    </button>
+                    <button onclick="enterPersonWorkspace('details')" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-3 px-2 rounded-xl transition-colors shadow-sm text-xs text-center">
+                        Details
+                    </button>
+                    <button onclick="enterPersonWorkspace('ooo')" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-semibold py-3 px-2 rounded-xl transition-colors shadow-sm text-xs text-center">
+                        Out of Office
+                    </button>
+                    <button onclick="enterPersonWorkspace('clinic')" class="w-full bg-sky-700 hover:bg-sky-800 text-white font-semibold py-3 px-2 rounded-xl transition-colors shadow-sm text-xs text-center">
+                        Clinic Change
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-indigo-50/60 p-4 rounded-xl border border-indigo-100 space-y-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-900">Cost Center Global Expense Report</h3>
+                <p class="text-xs text-slate-600">Type or select a cost center to pull cumulative expenses across all personnel.</p>
+                <div class="flex gap-2">
+                    <input 
+                        type="text" 
+                        id="globalCostCenterSelect" 
+                        list="cost-centers-datalist" 
+                        placeholder="Select Cost Center..." 
+                        autocomplete="off"
+                        class="flex-1 px-3 py-2 border border-indigo-200 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    >
+                    <button onclick="openGlobalCostCenterReport()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-2 rounded-lg text-xs transition-colors shadow-sm">
+                        Generate Report
+                    </button>
+                </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 space-y-4">
+                <details class="text-sm text-slate-600">
+                    <summary class="cursor-pointer font-semibold text-indigo-600 hover:text-indigo-800 mb-3">Manage Personnel Database (Add / Delete)</summary>
+                    <form id="memberForm" class="flex gap-2 mb-3">
+                        <input type="text" id="newMemberName" required placeholder="Full Name (e.g., Kelly, Skyler)" class="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors">Add Person</button>
+                    </form>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <span class="block text-xs font-bold uppercase text-slate-400 mb-2">Existing Personnel List</span>
+                        <ul id="teamList" class="space-y-2 max-h-36 overflow-y-auto"></ul>
+                    </div>
+                </details>
+
+                <details class="text-sm text-slate-600">
+                    <summary class="cursor-pointer font-semibold text-indigo-600 hover:text-indigo-800 mb-3">Manage Cost Centers Table (Add / Delete)</summary>
+                    <form id="costCenterForm" class="flex gap-2 mb-3">
+                        <input type="text" id="newCcNumber" required placeholder="Cost Center # (e.g., 1073999035)" class="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" id="newCcName" placeholder="Description/Name (Optional)" class="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors">Add CC</button>
+                    </form>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <span class="block text-xs font-bold uppercase text-slate-400 mb-2">Authorized Cost Centers</span>
+                        <ul id="costCenterList" class="space-y-2 max-h-36 overflow-y-auto"></ul>
+                    </div>
+                </details>
+            </div>
+        </div>
+
+        <!-- ========== SHARED WORKSPACE HEADER ========== -->
+        <div id="workspaceHeader" class="hidden mb-6 no-print">
+            <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div class="flex items-center gap-4">
+                    <button onclick="goBackHome()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold uppercase px-3 py-2 rounded-lg transition-colors">
+                        ← Back Home
+                    </button>
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Active Person</span>
+                        <h2 id="workspacePersonTitle" class="text-xl font-bold text-slate-900"></h2>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="switchWorkspace('expenses')" id="nav-expenses" class="px-3 py-2 rounded-lg text-xs font-semibold transition-colors">Expenses</button>
+                    <button onclick="switchWorkspace('details')"  id="nav-details"  class="px-3 py-2 rounded-lg text-xs font-semibold transition-colors">Details</button>
+                    <button onclick="switchWorkspace('ooo')"      id="nav-ooo"      class="px-3 py-2 rounded-lg text-xs font-semibold transition-colors">Out of Office</button>
+                    <button onclick="switchWorkspace('clinic')"   id="nav-clinic"   class="px-3 py-2 rounded-lg text-xs font-semibold transition-colors">Clinic Change</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== EXPENSE WORKSPACE ========== -->
+        <div id="expenseWorkspace" class="hidden space-y-6 workspace-container">
+            <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 no-print">
+                <div class="bg-slate-50 px-4 py-2 rounded-xl border border-slate-200 text-right sm:ml-auto">
+                    <span class="block text-xs text-slate-400 font-semibold uppercase">Total Spent</span>
+                    <span id="personGrandTotal" class="text-lg font-bold text-indigo-600">$0.00</span>
+                </div>
+                <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold uppercase px-4 py-2.5 rounded-xl transition-colors shadow-sm">
+                    Print Report
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 lg:col-span-1 h-fit no-print">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 id="formTitle" class="text-base font-semibold text-slate-800">Post New Expense</h3>
+                        <button type="button" id="cancelEditBtn" onclick="resetExpenseForm()" class="text-xs text-slate-400 hover:text-slate-600 hidden underline">Cancel</button>
+                    </div>
+                    <form id="purchaseForm" class="space-y-3">
+                        <input type="hidden" id="editingId">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Item / Description</label>
+                            <input type="text" id="itemName" required placeholder="e.g., Licensure Renewal" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Amount ($)</label>
+                                <input type="number" step="0.01" id="itemCost" required placeholder="0.00" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Date Spent</label>
+                                <input type="date" id="itemDate" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Category (GL)</label>
+                                <select id="itemCategory" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white text-sm">
+                                    <option value="Medical License">Medical License</option>
+                                    <option value="Special Activities">Special Activities</option>
+                                    <option value="Travel">Travel</option>
+                                    <option value="Software">Software</option>
+                                    <option value="General">General</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Pay Type</label>
+                                <select id="payType" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white text-sm">
+                                    <option value="ProCard">ProCard</option>
+                                    <option value="PEW">PEW</option>
+                                    <option value="Invoice">Invoice</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Cost Center (Select or Type)</label>
+                            <input type="text" id="costCenterInput" list="cost-centers-datalist" required placeholder="Select valid cost center..." autocomplete="off" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Fiscal Year</label>
+                                <input type="number" id="fiscalYear" value="2027" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Pay Status / SIO</label>
+                                <input type="text" id="payStatus" placeholder="e.g., Processing / SIO 809" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Notes</label>
+                                <textarea id="itemNotes" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"></textarea>
+                            </div>
+                        </div>
+                        <button type="submit" id="submitBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 rounded-lg transition-colors text-sm">
+                            Add Expense
+                        </button>
+                    </form>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 lg:col-span-2">
+                    <h3 class="text-base font-semibold text-slate-800 mb-4">Expenses Logged</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-xs text-slate-400 font-semibold uppercase">
+                                    <th class="pb-3">Date & Details</th>
+                                    <th class="pb-3">Category</th>
+                                    <th class="pb-3">Cost Center</th>
+                                    <th class="pb-3">Pay Type</th>
+                                    <th class="pb-3 text-right">Amount</th>
+                                    <th class="pb-3 text-right no-print">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="personTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                        <div id="emptyState" class="text-center py-12 text-slate-400 text-sm hidden">No expenses logged.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== PERSONAL DETAILS WORKSPACE ========== -->
+        <div id="detailsWorkspace" class="hidden space-y-6">
+            <form id="detailsForm" class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                    <div class="sm:col-span-2 grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">First</label>
+                            <input type="text" id="personFirstName" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Last</label>
+                            <input type="text" id="personLastName" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">LinkBlue</label>
+                        <input type="text" id="personLinkBlue" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <label class="inline-flex items-center gap-2 text-sm">
+                        <input type="checkbox" id="personActive" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                        <span class="font-medium text-slate-700">Active</span>
+                    </label>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Degrees</label>
+                                <input type="text" id="personDegrees" placeholder="e.g., BA" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Job Title</label>
+                                <input type="text" id="personJobTitle" placeholder="e.g., Administrative Support Associate I" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Title Description</label>
+                            <input type="text" id="personTitleDescription" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Reports To</label>
+                            <input type="text" id="personReportsTo" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Area of Responsibility</label>
+                            <textarea id="personAreaOfResponsibility" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"></textarea>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Clinic Phone</label>
+                                <input type="text" id="personClinicPhone" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Work Phone</label>
+                                <input type="text" id="personWorkPhone" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Cell</label>
+                                <input type="text" id="personCell" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Pager</label>
+                                <input type="text" id="personPager" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">WorkPhoneIP</label>
+                                <input type="text" id="personWorkPhoneIP" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Email</label>
+                                <input type="email" id="personEmail" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Start Date</label>
+                                <input type="date" id="personStartDate" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Employee End Date</label>
+                                <input type="date" id="personEmployeeEndDate" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Residency End Date</label>
+                                <input type="date" id="personResidencyEndDate" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Promotion Date</label>
+                                <input type="date" id="personPromotionDate" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">UK SIO</label>
+                                <input type="text" id="personUkSio" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">NPI #</label>
+                                <input type="text" id="personNpi" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Personnel #</label>
+                                <input type="text" id="personPersonnelNumber" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Role</label>
+                                <select id="personRole" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                                    <option value="Staff">Staff</option>
+                                    <option value="Faculty">Faculty</option>
+                                    <option value="Resident">Resident</option>
+                                    <option value="Fellow">Fellow</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Support Person</label>
+                                <input type="text" id="personSupportPerson" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Location</label>
+                                <input type="text" id="personLocation" list="locations-datalist" placeholder="e.g., Turfland" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                                <datalist id="locations-datalist">
+                                    <option value="Turfland">
+                                    <option value="Pavilion A">
+                                    <option value="Pavilion H">
+                                    <option value="Other">
+                                </datalist>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Room #</label>
+                                <input type="text" id="personRoom" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Mail Box #</label>
+                                <input type="text" id="personMailbox" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Team</label>
+                                <input type="text" id="personTeam" list="teams-datalist" placeholder="NA" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                                <datalist id="teams-datalist"><option value="NA"></datalist>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">QI Topic</label>
+                                <input type="text" id="personQiTopic" list="qi-datalist" placeholder="NA" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                                <datalist id="qi-datalist"><option value="NA"></datalist>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="flex flex-col items-center">
+                            <div class="w-40 h-48 bg-slate-100 border border-slate-300 rounded-lg overflow-hidden flex items-center justify-center mb-2">
+                                <img id="personPhotoPreview" src="" alt="Photo" class="w-full h-full object-cover hidden">
+                                <span id="personPhotoPlaceholder" class="text-slate-400 text-xs text-center px-2">No photo</span>
+                            </div>
+                            <label class="cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors">
+                                Upload Photo
+                                <input type="file" id="personPhotoInput" accept="image/*" class="hidden">
+                            </label>
+                            <button type="button" id="personPhotoClear" onclick="clearPersonPhoto()" class="mt-1 text-xs text-rose-500 hover:text-rose-700 hidden">Remove photo</button>
+                            <input type="hidden" id="personPhotoData">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Notes</label>
+                            <textarea id="personNotes" rows="4" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Keys</label>
+                            <textarea id="personKeys" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"></textarea>
+                        </div>
+                        <div class="grid grid-cols-1 gap-3 pt-2 border-t border-slate-100">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Date Updated</label>
+                                <input type="date" id="personDateUpdated" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Note about update</label>
+                                <textarea id="personNoteAboutUpdate" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Updated By</label>
+                                <input type="text" id="personUpdatedBy" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-8 rounded-xl text-sm transition-colors">
+                        Save Details
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- ========== OUT OF OFFICE WORKSPACE ========== -->
+        <div id="oooWorkspace" class="hidden space-y-6">
+            <div class="flex justify-end no-print">
+                <button onclick="openOOOReportModal()" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold uppercase px-4 py-2.5 rounded-xl transition-colors">Preview Absence Report</button>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 lg:col-span-1 h-fit">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 id="oooFormTitle" class="text-base font-semibold text-slate-800">Log Absence</h3>
+                        <button type="button" id="cancelOOOEdit" onclick="resetOOOForm()" class="text-xs text-slate-400 hidden underline">Cancel</button>
+                    </div>
+                    <form id="oooForm" class="space-y-3">
+                        <input type="hidden" id="oooEditingId">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Fiscal Year</label>
+                            <input type="number" id="oooFiscalYear" value="2027" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Absence Type</label>
+                            <select id="oooAbsenceType" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                                <option value="CME">CME</option>
+                                <option value="Official Univ Travel">Official Univ Travel</option>
+                                <option value="Vacation">Vacation</option>
+                                <option value="Sick Leave">Sick Leave</option>
+                                <option value="Professional Leave">Professional Leave</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Leave Date</label>
+                                <input type="date" id="oooLeaveDate" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Return Date</label>
+                                <input type="date" id="oooReturnDate" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Est. Days Out</label>
+                                <input type="number" step="0.5" id="oooDaysOut" value="1.00" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">IRIS Code</label>
+                                <input type="text" id="oooIrisCode" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Status</label>
+                            <select id="oooStatus" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                                <option value="Pending">Pending</option>
+                                <option value="Approved">Approved</option>
+                                <option value="Finalized in SAP">Finalized in SAP</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Notes</label>
+                            <textarea id="oooNotes" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"></textarea>
+                        </div>
+                        <button type="submit" id="oooSubmitBtn" class="w-full bg-teal-700 text-white font-medium py-2 rounded-lg text-sm">Save Absence</button>
+                    </form>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 lg:col-span-2">
+                    <h3 class="text-base font-semibold text-slate-800 mb-4">Absence History</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-xs text-slate-400 font-semibold uppercase">
+                                    <th class="pb-3">Type & Dates</th>
+                                    <th class="pb-3">FY</th>
+                                    <th class="pb-3">Days Out</th>
+                                    <th class="pb-3">Status</th>
+                                    <th class="pb-3 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="oooTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                        <div id="oooEmptyState" class="text-center py-12 text-slate-400 text-sm hidden">No absence records.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== CLINIC CHANGE WORKSPACE ========== -->
+        <div id="clinicWorkspace" class="hidden space-y-6">
+            <div class="flex justify-end no-print">
+                <button onclick="openClinicReportModal()" class="bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold uppercase px-4 py-2.5 rounded-xl transition-colors">Summary Report</button>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 lg:col-span-1 h-fit no-print">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 id="clinicFormTitle" class="text-base font-semibold text-slate-800">Log Clinic Change</h3>
+                        <button type="button" id="cancelClinicEdit" onclick="resetClinicForm()" class="text-xs text-slate-400 hidden underline">Cancel</button>
+                    </div>
+                    <form id="clinicForm" class="space-y-3">
+                        <input type="hidden" id="clinicEditingId">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Fiscal Year</label>
+                            <input type="number" id="clinicFiscalYear" value="2027" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Clinic Name / Location</label>
+                            <input type="text" id="clinicNameInput" required placeholder="e.g., Turfland Clinic Room 3" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Change Type</label>
+                            <select id="clinicChangeType" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                                <option value="Schedule / Session Adjustment">Schedule / Session Adjustment</option>
+                                <option value="Room / Location Change">Room / Location Change</option>
+                                <option value="New Clinic Assignment">New Clinic Assignment</option>
+                                <option value="Cancellation / Closure">Cancellation / Closure</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Effective Date</label>
+                            <input type="date" id="clinicEffectiveDate" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Status</label>
+                            <select id="clinicStatus" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                                <option value="Pending">Pending Approval</option>
+                                <option value="Approved">Approved</option>
+                                <option value="Active">Active in Schedule</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Notes / Details</label>
+                            <textarea id="clinicNotes" rows="2" placeholder="Reason or coordination notes..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"></textarea>
+                        </div>
+                        <button type="submit" id="clinicSubmitBtn" class="w-full bg-sky-700 hover:bg-sky-800 text-white font-medium py-2 rounded-lg text-sm">Save Clinic Request</button>
+                    </form>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 lg:col-span-2">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-base font-semibold text-slate-800">Clinic Change History</h3>
+                        <span class="text-xs text-slate-400">Select requests to print individually</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-xs text-slate-400 font-semibold uppercase">
+                                    <th class="pb-3 w-10 text-center no-print">Print</th>
+                                    <th class="pb-3">Clinic & Change Type</th>
+                                    <th class="pb-3">Effective Date</th>
+                                    <th class="pb-3">Status</th>
+                                    <th class="pb-3 text-right no-print">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clinicTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                        <div id="clinicEmptyState" class="text-center py-12 text-slate-400 text-sm hidden">No clinic change requests logged.</div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t flex justify-end no-print">
+                        <button onclick="printSelectedClinics()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold uppercase px-4 py-2.5 rounded-xl transition-colors shadow-sm">Print Selected Requests</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ========== MODALS ========== -->
+    <div id="globalCCReportModal" class="hidden fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-xl">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 id="globalCCReportTitle" class="text-lg font-bold text-slate-900">Cost Center Report</h3>
+                <button onclick="closeGlobalCCReportModal()" class="text-slate-400 font-bold">✕</button>
+            </div>
+            <div id="globalCCReportContent" class="space-y-3 max-h-96 overflow-y-auto text-sm"></div>
+            <div class="flex justify-between items-center pt-3 border-t">
+                <span id="globalCCReportTotal" class="font-bold text-base text-indigo-600">Total: $0.00</span>
+                <div class="space-x-2">
+                    <button onclick="window.print()" class="bg-slate-800 text-white px-4 py-2 rounded-lg text-xs font-semibold uppercase">Print</button>
+                    <button onclick="closeGlobalCCReportModal()" class="bg-slate-200 text-slate-700 px-4 py-2 rounded-lg text-xs font-semibold uppercase">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="oooReportModal" class="hidden fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 space-y-4 shadow-xl">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="text-lg font-bold text-slate-900">Absence Summary Report</h3>
+                <button onclick="closeOOOReportModal()" class="text-slate-400 font-bold">✕</button>
+            </div>
+            <div id="oooReportContent" class="space-y-3 max-h-96 overflow-y-auto text-sm"></div>
+            <div class="flex justify-end pt-3 border-t">
+                <button onclick="closeOOOReportModal()" class="bg-slate-800 text-white px-4 py-2 rounded-lg text-xs font-semibold uppercase">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="clinicReportModal" class="hidden fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 space-y-4 shadow-xl">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="text-lg font-bold text-slate-900">Clinic Changes Summary Report</h3>
+                <button onclick="closeClinicReportModal()" class="text-slate-400 font-bold">✕</button>
+            </div>
+            <div id="clinicReportContent" class="space-y-3 max-h-96 overflow-y-auto text-sm"></div>
+            <div class="flex justify-end pt-3 border-t">
+                <button onclick="closeClinicReportModal()" class="bg-slate-800 text-white px-4 py-2 rounded-lg text-xs font-semibold uppercase">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="printContainer" class="print-only p-8 bg-white max-w-2xl mx-auto">
+        <div class="text-center border-b pb-4 mb-6">
+            <h1 class="text-xl font-bold uppercase tracking-wider text-slate-900">UK HealthCare • DFCM Department</h1>
+            <p class="text-sm font-semibold text-sky-700 mt-1">Official Document & Expense Report</p>
+        </div>
+        <div id="printSlipContent" class="space-y-4 text-sm text-slate-800"></div>
+        <div class="mt-12 pt-8 border-t grid grid-cols-2 gap-8 text-xs text-slate-500">
+            <div>Provider / Faculty Signature: <span class="block border-b border-slate-400 mt-6"></span></div>
+            <div>Department Administration: <span class="block border-b border-slate-400 mt-6"></span></div>
+        </div>
+    </div>
+
+    <datalist id="cost-centers-datalist"></datalist>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/config.js"></script>
+    <script src="js/supabase-client.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/personnel.js"></script>
+    <script src="js/navigation.js"></script>
+    <script src="js/expenses.js"></script>
+    <script src="js/details.js"></script>
+    <script src="js/ooo.js"></script>
+    <script src="js/clinic.js"></script>
+    <script src="js/reports.js"></script>
+    <script>
+        // Bootstrap the application
+        initData();
+    </script>
+</body>
+</html>
