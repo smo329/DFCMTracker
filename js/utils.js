@@ -9,22 +9,29 @@ function setPhotoPreview(dataUrl) {
     const img = document.getElementById('personPhotoPreview');
     const placeholder = document.getElementById('personPhotoPlaceholder');
     const clearBtn = document.getElementById('personPhotoClear');
+    const photoDataInput = document.getElementById('personPhotoData');
+
     if (dataUrl) {
-        img.src = dataUrl;
-        img.classList.remove('hidden');
-        placeholder.classList.add('hidden');
-        clearBtn.classList.remove('hidden');
-        document.getElementById('personPhotoData').value = dataUrl;
+        if (img) {
+            img.src = dataUrl;
+            img.classList.remove('hidden');
+        }
+        if (placeholder) placeholder.classList.add('hidden');
+        if (clearBtn) clearBtn.classList.remove('hidden');
+        if (photoDataInput) photoDataInput.value = dataUrl;
     } else {
-        img.src = '';
-        img.classList.add('hidden');
-        placeholder.classList.remove('hidden');
-        clearBtn.classList.add('hidden');
-        document.getElementById('personPhotoData').value = '';
+        if (img) {
+            img.src = '';
+            img.classList.add('hidden');
+        }
+        if (placeholder) placeholder.classList.remove('hidden');
+        if (clearBtn) clearBtn.classList.add('hidden');
+        if (photoDataInput) photoDataInput.value = '';
     }
 }
 
 window.clearPersonPhoto = function () {
     setPhotoPreview('');
-    document.getElementById('personPhotoInput').value = '';
+    const photoInput = document.getElementById('personPhotoInput');
+    if (photoInput) photoInput.value = '';
 };

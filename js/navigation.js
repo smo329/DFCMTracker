@@ -2,31 +2,24 @@ let activePerson = null;
 let activeMemberRecord = null;
 let lastSelectedPerson = localStorage.getItem('dfcm_last_person') || '';
 
-const selectionScreen = document.getElementById('selectionScreen');
-const workspaceHeader = document.getElementById('workspaceHeader');
-const expenseWorkspace = document.getElementById('expenseWorkspace');
-const detailsWorkspace = document.getElementById('detailsWorkspace');
-const oooWorkspace = document.getElementById('oooWorkspace');
-const clinicWorkspace = document.getElementById('clinicWorkspace');
-const homePersonSelect = document.getElementById('homePersonSelect');
-
-if (lastSelectedPerson) {
-    homePersonSelect.value = lastSelectedPerson;
+// Helper so we always get fresh elements
+function getEl(id) {
+    return document.getElementById(id);
 }
 
 function hideAllWorkspaces() {
-    expenseWorkspace.classList.add('hidden');
-    detailsWorkspace.classList.add('hidden');
-    oooWorkspace.classList.add('hidden');
-    clinicWorkspace.classList.add('hidden');
+    ['expenseWorkspace', 'detailsWorkspace', 'oooWorkspace', 'clinicWorkspace'].forEach(id => {
+        const el = getEl(id);
+        if (el) el.classList.add('hidden');
+    });
 }
 
 function updateNavButtons(activeMode) {
     const buttons = {
-        expenses: document.getElementById('nav-expenses'),
-        details:  document.getElementById('nav-details'),
-        ooo:      document.getElementById('nav-ooo'),
-        clinic:   document.getElementById('nav-clinic')
+        expenses: getEl('nav-expenses'),
+        details:  getEl('nav-details'),
+        ooo:      getEl('nav-ooo'),
+        clinic:   getEl('nav-clinic')
     };
     const colors = {
         expenses: 'bg-indigo-600 text-white',
@@ -35,19 +28,23 @@ function updateNavButtons(activeMode) {
         clinic:   'bg-sky-700 text-white'
     };
     Object.keys(buttons).forEach(key => {
-        buttons[key].className = 'px-3 py-2 rounded-lg text-xs font-semibold transition-colors ' +
-            (key === activeMode ? colors[key] : 'bg-slate-100 text-slate-600 hover:bg-slate-200');
+        if (buttons[key]) {
+            buttons[key].className = 'px-3 py-2 rounded-lg text-xs font-semibold transition-colors ' +
+                (key === activeMode ? colors[key] : 'bg-slate-100 text-slate-600 hover:bg-slate-200');
+        }
     });
 }
 
 window.enterPersonWorkspace = function (mode) {
-    const selected = homePersonSelect.value.trim();
+    const homePersonSelect = getEl('homePersonSelect');
+    const selected = homePersonSelect ? homePersonSelect.value.trim() : '';
+    
     if (!selected) {
         alert('Please type or select a person from the list first.');
         return;
     }
 
-    const matchedMember = window.teamMembersList.find(m => m.name.toLowerCase() === selected.toLowerCase());
+    const matchedMember = (window.teamMembersList || []).find(m => m.name.toLowerCase() === selected.toLowerCase());
     if (!matchedMember) {
         alert('That person was not found in the personnel database. Please check the spelling or add them first.');
         return;
@@ -58,9 +55,14 @@ window.enterPersonWorkspace = function (mode) {
     lastSelectedPerson = activePerson;
     localStorage.setItem('dfcm_last_person', activePerson);
 
-    selectionScreen.classList.add('hidden');
-    workspaceHeader.classList.remove('hidden');
-    document.getElementById('workspacePersonTitle').textContent = activePerson;
+    const selectionScreen = getEl('selectionScreen');
+    const workspaceHeader = getEl('workspaceHeader');
+    
+    if (selectionScreen) selectionScreen.classList.add('hidden');
+    if (workspaceHeader) workspaceHeader.classList.remove('hidden');
+    
+    const title = getEl('workspacePersonTitle');
+    if (title) title.textContent = activePerson;
 
     switchWorkspace(mode);
 };
@@ -71,35 +73,52 @@ window.switchWorkspace = function (mode) {
     updateNavButtons(mode);
 
     if (mode === 'expenses') {
-        expenseWorkspace.classList.remove('hidden');
-        fetchPurchases();
+        const el = getEl('expenseWorkspace');
+        if (el) el.classList.remove('hidden');
+        if (typeof fetchPurchases === 'function') fetchPurchases();
     } else if (mode === 'details') {
-        loadPersonalDetails();
-        detailsWorkspace.classList.remove('hidden');
+   	 if (typeof setupDetailsForm === 'function') setupDetailsForm();
+   	 if (typeof loadPersonalDetails === 'function') loadPersonalDetails();
+    	const el = getEl('detailsWorkspace');
+   	 if (el) el.classList.remove('hidden');
     } else if (mode === 'ooo') {
-        oooWorkspace.classList.remove('hidden');
-        fetchOOO();
+    	const el = getEl('oooWorkspace');
+    	if (el) el.classList.remove('hidden');
+    	if (typeof setupOOOForm === 'function') setupOOOForm();
+    	if (typeof fetchOOO === 'function') fetchOOO();
     } else if (mode === 'clinic') {
-        clinicWorkspace.classList.remove('hidden');
-        fetchClinicChanges();
+    	const el = getEl('clinicWorkspace');
+    	if (el) el.classList.remove('hidden');
+    	if (typeof setupClinicForm === 'function') setupClinicForm();
+    	if (typeof fetchClinicChanges === 'function') fetchClinicChanges();
     }
 };
 
 window.goBackHome = function () {
-    homePersonSelect.value = activePerson || lastSelectedPerson || '';
+    const homePersonSelect = getEl('homePersonSelect');
+    if (homePersonSelect) {
+        homePersonSelect.value = activePerson || lastSelectedPerson || '';
+    }
     activePerson = null;
     activeMemberRecord = null;
     hideAllWorkspaces();
-    workspaceHeader.classList.add('hidden');
-    selectionScreen.classList.remove('hidden');
-    initData();
+    
+    const workspaceHeader = getEl('workspaceHeader');
+    const selectionScreen = getEl('selectionScreen');
+    
+    if (workspaceHeader) workspaceHeader.classList.add('hidden');
+    if (selectionScreen) selectionScreen.classList.remove('hidden');
+    
+    if (typeof initData === 'function') initData();
 };
 
 async function initData() {
-    await fetchTeamMembers();
-    await fetchCostCenters();
-    await fetchAllPurchasesGlobal();
-    if (lastSelectedPerson) {
+    if (typeof fetchTeamMembers === 'function') await fetchTeamMembers();
+    if (typeof fetchCostCenters === 'function') await fetchCostCenters();
+    if (typeof fetchAllPurchasesGlobal === 'function') await fetchAllPurchasesGlobal();
+    
+    const homePersonSelect = getEl('homePersonSelect');
+    if (homePersonSelect && lastSelectedPerson) {
         homePersonSelect.value = lastSelectedPerson;
     }
 }
