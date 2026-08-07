@@ -62,17 +62,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
             const data = {
-                buyer: activePerson,
-                item: document.getElementById('itemName')?.value,
-                cost: parseFloat(document.getElementById('itemCost')?.value) || 0,
-                category: document.getElementById('itemCategory')?.value,
-                pay_type: document.getElementById('payType')?.value,
-                cost_center: ccValue,
-                fiscal_year: parseInt(document.getElementById('fiscalYear')?.value, 10) || 2027,
-                pay_status: document.getElementById('payStatus')?.value,
-                notes: document.getElementById('itemNotes')?.value,
-                created_at: new Date(document.getElementById('itemDate')?.value || Date.now()).toISOString()
-            };
+  buyer: activePerson,
+  item: document.getElementById('itemName')?.value,
+  cost: parseFloat(document.getElementById('itemCost')?.value) || 0,
+  created_at: document.getElementById('itemDate')?.value, // or your date column name
+  category: document.getElementById('itemCategory')?.value,
+  pay_type: document.getElementById('payType')?.value,
+  cost_center: document.getElementById('costCenterInput')?.value,
+  fiscal_year: document.getElementById('fiscalYear')?.value,
+  pay_status: document.getElementById('payStatus')?.value,
+  status: document.getElementById('itemStatus')?.value,
+  notes: document.getElementById('itemNotes')?.value,
+  daily_code: document.getElementById('itemDailyCode')?.value || null,
+  sio: document.getElementById('itemSio')?.value || null,
+  payee: document.getElementById('itemPayee')?.value || null,
+  person_entering: document.getElementById('itemPersonEntering')?.value || null,
+};
             let error = editId
                 ? (await _supabase.from('purchases').update(data).eq('id', editId)).error
                 : (await _supabase.from('purchases').insert([data])).error;
@@ -119,6 +124,47 @@ window.resetExpenseForm = function () {
     const cancelEditBtn = document.getElementById('cancelEditBtn');
     if (cancelEditBtn) cancelEditBtn.classList.add('hidden');
 };
+// ---- Load dropdowns ----
+async function loadVendors() {
+  const { data } = await _supabase.from('vendors').select('*').eq('active', true).order('name');
+  window.allVendors = data || [];
+  const sel = document.getElementById('itemPayee');
+  if (!sel) return;
+  const current = sel.value;
+  sel.innerHTML = '<option value="">— Select Payee —</option>';
+  window.allVendors.forEach(v => {
+    sel.innerHTML += `<option value="${v.name}">${v.name}</option>`;
+  });
+  if (current) sel.value = current;
+}
+
+async function loadSios() {
+  const { data } = await _supabase.from('sios').select('*').eq('active', true).order('code');
+  window.allSios = data || [];
+  const sel = document.getElementById('itemSio');
+  if (!sel) return;
+  const current = sel.value;
+  sel.innerHTML = '<option value="">— Select SIO —</option>';
+  window.allSios.forEach(s => {
+    const label = s.description ? `${s.code} — ${s.description}` : s.code;
+    sel.innerHTML += `<option value="${s.code}">${label}</option>`;
+  });
+  if (current) sel.value = current;
+}
+
+// ---- Auto Person Entering ----
+async function setPersonEntering() {
+  const el = document.getElementById('itemPersonEntering');
+  if (!el || !window._supabase) return;
+  const { data: { session } } = await window._supabase.auth.getSession();
+  if (!session?.user) return;
+  const meta = session.user.user_metadata || {};
+  el.value = meta.full_name || session.user.email?.split('@')[0] || session.user.email || '';
+}
+
+// Call on workspace open / form reset
+window.setPersonEntering = setPersonEntering;
+
 
 async function deleteExpense(id) {
     if (confirm('Delete this record?')) {

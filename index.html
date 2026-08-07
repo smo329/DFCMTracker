@@ -7,326 +7,402 @@
     <link rel="stylesheet" href="css/styles.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        @media print {
+            body * { visibility: hidden; }
+            #printSlipContent, #printSlipContent * { visibility: visible; }
+            #printSlipContent {
+                display: block !important;
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 1rem;
+            }
+            .no-print { display: none !important; }
+        }
+    </style>
 </head>
 <body class="bg-amber-50/40 min-h-screen text-slate-800">
+
 <div id="printSlipContent" class="hidden"></div>
-    <div id="loginScreen" class="fixed inset-0 z-[100] bg-slate-100 flex items-center justify-center p-4">
-        <div class="bg-white p-8 rounded-2xl shadow-xl border border-slate-200 w-full max-w-md">
-            <div class="text-center mb-6">
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">UK HealthCare • DFCM Department</span>
-                <h1 class="text-2xl font-bold text-slate-900 mt-1">DFCM Tracker</h1>
-                <p class="text-sm text-slate-500 mt-1">Please sign in to continue</p>
+
+<!-- ========== LOGIN ========== -->
+<div id="loginScreen" class="fixed inset-0 z-[100] bg-slate-100 flex items-center justify-center p-4">
+    <div class="bg-white p-8 rounded-2xl shadow-xl border border-slate-200 w-full max-w-md">
+        <div class="text-center mb-6">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">UK HealthCare • DFCM Department</span>
+            <h1 class="text-2xl font-bold text-slate-900 mt-1">DFCM Tracker</h1>
+            <p class="text-sm text-slate-500 mt-1">Please sign in to continue</p>
+        </div>
+        <div id="loginError" class="hidden mb-4 p-3 bg-rose-50 text-rose-700 text-sm rounded-lg border border-rose-200"></div>
+        <div class="space-y-4">
+            <div>
+                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Email</label>
+                <input type="email" id="loginEmail"
+                       class="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                       placeholder="you@uky.edu" autocomplete="email">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Password</label>
+                <input type="password" id="loginPassword"
+                       class="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                       placeholder="••••••••" autocomplete="current-password">
+            </div>
+            <button onclick="handleLogin()"
+                    class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-xl transition-colors">
+                Sign In
+            </button>
+        </div>
+        <p class="text-center text-xs text-slate-400 mt-6">Contact the administrator if you need access</p>
+    </div>
+</div>
+
+<!-- ========== MAIN APP ========== -->
+<div id="mainApp" class="hidden">
+    <div class="max-w-6xl mx-auto p-4 sm:p-8">
+
+        <!-- ========== HOME / SELECTION SCREEN ========== -->
+        <div id="selectionScreen" class="max-w-xl mx-auto mt-12 bg-white p-8 rounded-2xl shadow-md border border-slate-200 no-print space-y-6">
+            <div class="flex justify-between items-start">
+                <div class="text-left">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">UK HealthCare • DFCM Department</span>
+                    <h1 id="userGreeting" class="text-xl font-bold text-slate-900 mt-1">Hello, User</h1>
+                    <p class="text-xs text-slate-500 mt-0.5">Select a person below to manage their records.</p>
+                </div>
+                <div class="flex items-center gap-1">
+                    <button onclick="openAccountSettings()"
+                            class="text-xs font-semibold text-slate-600 hover:text-indigo-600 px-3 py-1.5 rounded-lg hover:bg-indigo-50 transition-colors">
+                        Account Settings
+                    </button>
+                    <button onclick="handleLogout()"
+                            class="text-xs font-semibold text-slate-500 hover:text-rose-600 px-3 py-1.5 rounded-lg hover:bg-rose-50 transition-colors">
+                        Logout
+                    </button>
+                </div>
             </div>
 
-            <div id="loginError" class="hidden mb-4 p-3 bg-rose-50 text-rose-700 text-sm rounded-lg border border-rose-200"></div>
+            <div class="space-y-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Select or Type a Person:</label>
+                    <input type="text" id="homePersonSelect" list="personnel-datalist"
+                           placeholder="Type name to search..." autocomplete="off"
+                           class="w-full px-4 py-3 border border-slate-300 rounded-xl bg-white text-base font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <datalist id="personnel-datalist"></datalist>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <button onclick="enterPersonWorkspace('expenses')" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-2 rounded-xl transition-colors shadow-sm text-xs text-center">Expenses</button>
+                    <button onclick="enterPersonWorkspace('details')" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-3 px-2 rounded-xl transition-colors shadow-sm text-xs text-center">Details</button>
+                    <button onclick="enterPersonWorkspace('ooo')" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-semibold py-3 px-2 rounded-xl transition-colors shadow-sm text-xs text-center">Out of Office</button>
+                    <button onclick="enterPersonWorkspace('clinic')" class="w-full bg-sky-700 hover:bg-sky-800 text-white font-semibold py-3 px-2 rounded-xl transition-colors shadow-sm text-xs text-center">Clinic Change</button>
+                </div>
+            </div>
 
-            <div class="space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Email</label>
-                    <input type="email" id="loginEmail" 
-                           class="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                           placeholder="you@uky.edu" autocomplete="email">
+            <div class="bg-indigo-50/60 p-4 rounded-xl border border-indigo-100 space-y-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-900">Cost Center Global Expense Report</h3>
+                <p class="text-xs text-slate-600">Type or select a cost center to pull cumulative expenses across all personnel.</p>
+                <div class="flex gap-2">
+                    <input type="text" id="globalCostCenterSelect" list="cost-centers-datalist"
+                           placeholder="Select Cost Center..." autocomplete="off"
+                           class="flex-1 px-3 py-2 border border-indigo-200 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <button onclick="openGlobalCostCenterReport()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-2 rounded-lg text-xs transition-colors shadow-sm">
+                        Generate Report
+                    </button>
                 </div>
+            </div>
+
+            <!-- Admin sections — home only -->
+            <div class="pt-2 border-t border-slate-100 space-y-4">
+                <details id="personnelAdminSection" class="text-sm text-slate-600 hidden">
+                    <summary class="cursor-pointer font-semibold text-indigo-600 hover:text-indigo-800 mb-3">
+                        Manage Personnel Database (Add / Delete)
+                    </summary>
+                    <form id="memberForm" class="flex gap-2 mb-3">
+                        <input type="text" id="newMemberName" required placeholder="Full Name (e.g., Kelly, Skyler)"
+                               class="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors">Add Person</button>
+                    </form>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <span class="block text-xs font-bold uppercase text-slate-400 mb-2">Existing Personnel List</span>
+                        <ul id="teamList" class="space-y-2 max-h-36 overflow-y-auto"></ul>
+                    </div>
+                </details>
+
+                <details id="costCenterAdminSection" class="text-sm text-slate-600 hidden">
+                    <summary class="cursor-pointer font-semibold text-indigo-600 hover:text-indigo-800 mb-3">
+                        Manage Cost Centers Table (Add / Delete)
+                    </summary>
+                    <form id="costCenterForm" class="flex gap-2 mb-3">
+                        <input type="text" id="newCcNumber" required placeholder="Cost Center # (e.g., 1073999035)"
+                               class="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" id="newCcName" placeholder="Description/Name (Optional)"
+                               class="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors">Add CC</button>
+                    </form>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <span class="block text-xs font-bold uppercase text-slate-400 mb-2">Authorized Cost Centers</span>
+                        <ul id="costCenterList" class="space-y-2 max-h-36 overflow-y-auto"></ul>
+                    </div>
+                </details>
+
+                <details id="vendorsAdminSection" class="text-sm text-slate-600 hidden">
+                    <summary class="cursor-pointer font-semibold text-indigo-600 hover:text-indigo-800 mb-3">
+                        Manage Vendors / Payees (Add / Delete)
+                    </summary>
+                    <form id="vendorForm" class="flex gap-2 mb-3">
+                        <input type="text" id="newVendorName" required placeholder="Vendor name (e.g., Chipotle)"
+                               class="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                        <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium px-4 py-2 rounded-lg">Add Vendor</button>
+                    </form>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <span class="block text-xs font-bold uppercase text-slate-400 mb-2">Vendors</span>
+                        <ul id="vendorList" class="space-y-2 max-h-36 overflow-y-auto"></ul>
+                    </div>
+                </details>
+
+                <details id="sioAdminSection" class="text-sm text-slate-600 hidden">
+                    <summary class="cursor-pointer font-semibold text-indigo-600 hover:text-indigo-800 mb-3">
+                        Manage SIOs (Add / Delete)
+                    </summary>
+                    <form id="sioForm" class="flex gap-2 mb-3">
+                        <input type="text" id="newSioCode" required placeholder="SIO code (e.g., 809 0000 29570)"
+                               class="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                        <input type="text" id="newSioDesc" placeholder="Description (e.g., Resid)"
+                               class="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                        <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium px-4 py-2 rounded-lg">Add SIO</button>
+                    </form>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <span class="block text-xs font-bold uppercase text-slate-400 mb-2">SIOs</span>
+                        <ul id="sioList" class="space-y-2 max-h-36 overflow-y-auto"></ul>
+                    </div>
+                </details>
+            </div>
+        </div>
+
+        <!-- ========== ACCOUNT SETTINGS ========== -->
+        <div id="accountWorkspace" class="hidden max-w-xl mx-auto mt-12 bg-white p-8 rounded-2xl shadow-md border border-slate-200 space-y-6">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-4">
                 <div>
-                    <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Password</label>
-                    <input type="password" id="loginPassword" 
-                           class="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                           placeholder="••••••••" autocomplete="current-password">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">UK HealthCare • DFCM Department</span>
+                    <h1 class="text-2xl font-bold text-slate-900 mt-1">Account Settings</h1>
                 </div>
-                <button onclick="handleLogin()" 
-                        class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-xl transition-colors">
-                    Sign In
+                <button onclick="goBackHome()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold uppercase px-3 py-2 rounded-lg transition-colors">
+                    ← Back Home
                 </button>
             </div>
-
-            <p class="text-center text-xs text-slate-400 mt-6">
-                Contact the administrator if you need access
-            </p>
-        </div>
-    </div>
-
-    <div id="mainApp" class="hidden">
-
-        <div class="max-w-6xl mx-auto p-4 sm:p-8">
-            
-            <div id="selectionScreen" class="max-w-xl mx-auto mt-12 bg-white p-8 rounded-2xl shadow-md border border-slate-200 no-print space-y-6">
-                <div class="flex justify-between items-start">
-                    <div class="text-left">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">UK HealthCare • DFCM Department</span>
-                        <h1 id="userGreeting" class="text-xl font-bold text-slate-900 mt-1">Hello, User</h1>
-                        <p class="text-xs text-slate-500 mt-0.5">Select a person below to manage their records.</p>
-                    </div>
-                    
-                    <div class="flex items-center gap-1">
-                        <button onclick="openAccountSettings()" 
-                                class="text-xs font-semibold text-slate-600 hover:text-indigo-600 px-3 py-1.5 rounded-lg hover:bg-indigo-50 transition-colors">
-                            Account Settings
-                        </button>
-                        <button onclick="handleLogout()" 
-                                class="text-xs font-semibold text-slate-500 hover:text-rose-600 px-3 py-1.5 rounded-lg hover:bg-rose-50 transition-colors">
-                            Logout
-                        </button>
-                    </div>
-                </div>
-
-                <div class="space-y-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
-                    <div>
-                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Select or Type a Person:</label>
-                        <input 
-                            type="text" 
-                            id="homePersonSelect" 
-                            list="personnel-datalist" 
-                            placeholder="Type name to search..." 
-                            autocomplete="off"
-                            class="w-full px-4 py-3 border border-slate-300 rounded-xl bg-white text-base font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                        >
-                        <datalist id="personnel-datalist"></datalist>
-                    </div>
-
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        <button onclick="enterPersonWorkspace('expenses')" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-2 rounded-xl transition-colors shadow-sm text-xs text-center">
-                            Expenses
-                        </button>
-                        <button onclick="enterPersonWorkspace('details')" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold py-3 px-2 rounded-xl transition-colors shadow-sm text-xs text-center">
-                            Details
-                        </button>
-                        <button onclick="enterPersonWorkspace('ooo')" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-semibold py-3 px-2 rounded-xl transition-colors shadow-sm text-xs text-center">
-                            Out of Office
-                        </button>
-                        <button onclick="enterPersonWorkspace('clinic')" class="w-full bg-sky-700 hover:bg-sky-800 text-white font-semibold py-3 px-2 rounded-xl transition-colors shadow-sm text-xs text-center">
-                            Clinic Change
-                        </button>
-                    </div>
-                </div>
-
-                <div class="bg-indigo-50/60 p-4 rounded-xl border border-indigo-100 space-y-3">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-900">Cost Center Global Expense Report</h3>
-                    <p class="text-xs text-slate-600">Type or select a cost center to pull cumulative expenses across all personnel.</p>
-                    <div class="flex gap-2">
-                        <input 
-                            type="text" 
-                            id="globalCostCenterSelect" 
-                            list="cost-centers-datalist" 
-                            placeholder="Select Cost Center..." 
-                            autocomplete="off"
-                            class="flex-1 px-3 py-2 border border-indigo-200 rounded-lg bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                        >
-                        <button onclick="openGlobalCostCenterReport()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-2 rounded-lg text-xs transition-colors shadow-sm">
-                            Generate Report
-                        </button>
-                    </div>
-                </div>
-
-                <div class="pt-2 border-t border-slate-100 space-y-4">
-                   <details id="personnelAdminSection" class="text-sm text-slate-600 hidden">
-    <summary class="cursor-pointer font-semibold text-indigo-600 hover:text-indigo-800 mb-3">
-        Manage Personnel Database (Add / Delete)
-    </summary>
-                        <form id="memberForm" class="flex gap-2 mb-3">
-                            <input type="text" id="newMemberName" required placeholder="Full Name (e.g., Kelly, Skyler)" class="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors">Add Person</button>
-                        </form>
-                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
-                            <span class="block text-xs font-bold uppercase text-slate-400 mb-2">Existing Personnel List</span>
-                            <ul id="teamList" class="space-y-2 max-h-36 overflow-y-auto"></ul>
-                        </div>
-                    </details>
-
-                    <details id="costCenterAdminSection" class="text-sm text-slate-600 hidden">
-    <summary class="cursor-pointer font-semibold text-indigo-600 hover:text-indigo-800 mb-3">
-        Manage Cost Centers Table (Add / Delete)
-    </summary>
-                        <form id="costCenterForm" class="flex gap-2 mb-3">
-                            <input type="text" id="newCcNumber" required placeholder="Cost Center # (e.g., 1073999035)" class="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            <input type="text" id="newCcName" placeholder="Description/Name (Optional)" class="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors">Add CC</button>
-                        </form>
-                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
-                            <span class="block text-xs font-bold uppercase text-slate-400 mb-2">Authorized Cost Centers</span>
-                            <ul id="costCenterList" class="space-y-2 max-h-36 overflow-y-auto"></ul>
-                        </div>
-                    </details>
+            <div class="space-y-3 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Your Display Name</h3>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">Full Name</label>
+                    <input type="text" id="accountDisplayNameInput" placeholder="e.g., Dr. Jane Smith"
+                           class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 mb-2">
+                    <button onclick="handleUpdateDisplayName()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors">Save Name</button>
+                    <p id="updateNameStatus" class="text-xs mt-2"></p>
                 </div>
             </div>
-
-            <div id="accountWorkspace" class="hidden max-w-xl mx-auto mt-12 bg-white p-8 rounded-2xl shadow-md border border-slate-200 space-y-6">
-                <div class="flex justify-between items-center border-b border-slate-100 pb-4">
+            <div class="space-y-3 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Change Login Email</h3>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 mb-1">New Email Address</label>
+                    <input type="email" id="newEmailInput" placeholder="you@uky.edu"
+                           class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 mb-2">
+                    <button onclick="handleUpdateEmail()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors">Update Email</button>
+                    <p id="updateEmailStatus" class="text-xs mt-2"></p>
+                </div>
+            </div>
+            <div class="space-y-3 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Change Account Password</h3>
+                <div class="space-y-3">
                     <div>
-                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">UK HealthCare • DFCM Department</span>
-                        <h1 class="text-2xl font-bold text-slate-900 mt-1">Account Settings</h1>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Current Password</label>
+                        <input type="password" id="currentPasswordInput" placeholder="••••••••"
+                               class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">New Password (min 6 characters)</label>
+                        <input type="password" id="newPasswordInput" placeholder="••••••••"
+                               class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Confirm New Password</label>
+                        <input type="password" id="confirmPasswordInput" placeholder="••••••••"
+                               class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <button onclick="handleUpdatePassword()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors mt-1">Update Password</button>
+                    <p id="updateStatus" class="text-xs mt-2"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== WORKSPACE HEADER ========== -->
+        <div id="workspaceHeader" class="hidden mb-6 no-print">
+            <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div class="flex items-center gap-4">
                     <button onclick="goBackHome()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold uppercase px-3 py-2 rounded-lg transition-colors">
                         ← Back Home
                     </button>
-                </div>
-
-                <div class="space-y-3 bg-slate-50 p-5 rounded-xl border border-slate-200">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Your Display Name</h3>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-500 mb-1">Full Name</label>
-                        <input type="text" id="accountDisplayNameInput" placeholder="e.g., Dr. Jane Smith" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 mb-2">
-                        <button onclick="handleUpdateDisplayName()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors">
-                            Save Name
-                        </button>
-                        <p id="updateNameStatus" class="text-xs mt-2"></p>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Active Person</span>
+                        <h2 id="workspacePersonTitle" class="text-xl font-bold text-slate-900"></h2>
                     </div>
                 </div>
-
-                <div class="space-y-3 bg-slate-50 p-5 rounded-xl border border-slate-200">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Change Login Email</h3>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-500 mb-1">New Email Address</label>
-                        <input type="email" id="newEmailInput" placeholder="you@uky.edu" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 mb-2">
-                        <button onclick="handleUpdateEmail()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors">
-                            Update Email
-                        </button>
-                        <p id="updateEmailStatus" class="text-xs mt-2"></p>
-                    </div>
-                </div>
-
-                <div class="space-y-3 bg-slate-50 p-5 rounded-xl border border-slate-200">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Change Account Password</h3>
-                    <div class="space-y-3">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-500 mb-1">Current Password</label>
-                            <input type="password" id="currentPasswordInput" placeholder="••••••••" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-500 mb-1">New Password (min 6 characters)</label>
-                            <input type="password" id="newPasswordInput" placeholder="••••••••" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-500 mb-1">Confirm New Password</label>
-                            <input type="password" id="confirmPasswordInput" placeholder="••••••••" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        </div>
-                        <button onclick="handleUpdatePassword()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors mt-1">
-                            Update Password
-                        </button>
-                        <p id="updateStatus" class="text-xs mt-2"></p>
-                    </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="switchWorkspace('expenses')" id="nav-expenses" class="px-3 py-2 rounded-lg text-xs font-semibold transition-colors">Expenses</button>
+                    <button onclick="switchWorkspace('details')"  id="nav-details"  class="px-3 py-2 rounded-lg text-xs font-semibold transition-colors">Details</button>
+                    <button onclick="switchWorkspace('ooo')"      id="nav-ooo"      class="px-3 py-2 rounded-lg text-xs font-semibold transition-colors">Out of Office</button>
+                    <button onclick="switchWorkspace('clinic')"   id="nav-clinic"   class="px-3 py-2 rounded-lg text-xs font-semibold transition-colors">Clinic Change</button>
                 </div>
             </div>
+        </div>
 
-            <div id="workspaceHeader" class="hidden mb-6 no-print">
-                <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <div class="flex items-center gap-4">
-                        <button onclick="goBackHome()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold uppercase px-3 py-2 rounded-lg transition-colors">
-                            ← Back Home
-                        </button>
-                        <div>
-                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Active Person</span>
-                            <h2 id="workspacePersonTitle" class="text-xl font-bold text-slate-900"></h2>
-                        </div>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <button onclick="switchWorkspace('expenses')" id="nav-expenses" class="px-3 py-2 rounded-lg text-xs font-semibold transition-colors">Expenses</button>
-                        <button onclick="switchWorkspace('details')"  id="nav-details"  class="px-3 py-2 rounded-lg text-xs font-semibold transition-colors">Details</button>
-                        <button onclick="switchWorkspace('ooo')"      id="nav-ooo"      class="px-3 py-2 rounded-lg text-xs font-semibold transition-colors">Out of Office</button>
-                        <button onclick="switchWorkspace('clinic')"   id="nav-clinic"   class="px-3 py-2 rounded-lg text-xs font-semibold transition-colors">Clinic Change</button>
-                    </div>
+        <!-- ========== EXPENSE WORKSPACE ========== -->
+        <div id="expenseWorkspace" class="hidden space-y-6 workspace-container">
+            <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 no-print">
+                <div class="bg-slate-50 px-4 py-2 rounded-xl border border-slate-200 text-right sm:ml-auto">
+                    <span class="block text-xs text-slate-400 font-semibold uppercase">Total Spent</span>
+                    <span id="personGrandTotal" class="text-lg font-bold text-indigo-600">$0.00</span>
                 </div>
+                <button onclick="printExpenseReport()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold uppercase px-4 py-2.5 rounded-xl transition-colors shadow-sm">
+                    Print Report
+                </button>
             </div>
 
-            <div id="expenseWorkspace" class="hidden space-y-6 workspace-container">
-                <div class="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 no-print">
-                    <div class="bg-slate-50 px-4 py-2 rounded-xl border border-slate-200 text-right sm:ml-auto">
-                        <span class="block text-xs text-slate-400 font-semibold uppercase">Total Spent</span>
-                        <span id="personGrandTotal" class="text-lg font-bold text-indigo-600">$0.00</span>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Form column -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 lg:col-span-1 h-fit no-print">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 id="formTitle" class="text-base font-semibold text-slate-800">Post New Expense</h3>
+                        <button type="button" id="cancelEditBtn" onclick="resetExpenseForm()" class="text-xs text-slate-400 hover:text-slate-600 hidden underline">Cancel</button>
                     </div>
-                    <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold uppercase px-4 py-2.5 rounded-xl transition-colors shadow-sm">
-                        Print Report
-                    </button>
-                </div>
-
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 lg:col-span-1 h-fit no-print">
-                        <div class="flex justify-between items-center mb-4">
-                            <h3 id="formTitle" class="text-base font-semibold text-slate-800">Post New Expense</h3>
-                            <button type="button" id="cancelEditBtn" onclick="resetExpenseForm()" class="text-xs text-slate-400 hover:text-slate-600 hidden underline">Cancel</button>
-                        </div>
-                        <form id="purchaseForm" class="space-y-3">
-                            <input type="hidden" id="editingId">
+                    <form id="purchaseForm" class="space-y-3">
+                        <input type="hidden" id="editingId">
+                        <div class="grid grid-cols-2 gap-2">
                             <div>
-                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Item / Description</label>
-                                <input type="text" id="itemName" required placeholder="e.g., Licensure Renewal" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
-                            </div>
-                            <div class="grid grid-cols-2 gap-2">
-                                <div>
-                                    <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Amount ($)</label>
-                                    <input type="number" step="0.01" id="itemCost" required placeholder="0.00" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Date Spent</label>
-                                    <input type="date" id="itemDate" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-2 gap-2">
-                                <div>
-                                    <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Category (GL)</label>
-                                    <select id="itemCategory" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white text-sm">
-                                        <option value="Medical License">Medical License</option>
-                                        <option value="Special Activities">Special Activities</option>
-                                        <option value="Travel">Travel</option>
-                                        <option value="Software">Software</option>
-                                        <option value="General">General</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Pay Type</label>
-                                    <select id="payType" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white text-sm">
-                                        <option value="ProCard">ProCard</option>
-                                        <option value="PEW">PEW</option>
-                                        <option value="Invoice">Invoice</option>
-                                    </select>
-                                </div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Status</label>
+                                <select id="itemStatus" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white text-sm">
+                                    <option value="Pending">Pending</option>
+                                    <option value="Approved">Approved</option>
+                                    <option value="Paid">Paid</option>
+                                    <option value="Cancelled">Cancelled</option>
+                                </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Cost Center (Select or Type)</label>
-                                <input type="text" id="costCenterInput" list="cost-centers-datalist" required placeholder="Select valid cost center..." autocomplete="off" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Amount ($)</label>
+                                <input type="number" step="0.01" id="itemCost" required placeholder="0.00" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
                             </div>
-                            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
-                                <div>
-                                    <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Fiscal Year</label>
-                                    <input type="number" id="fiscalYear" value="2027" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Pay Status / SIO</label>
-                                    <input type="text" id="payStatus" placeholder="e.g., Processing / SIO 809" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Notes</label>
-                                    <textarea id="itemNotes" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"></textarea>
-                                </div>
-                            </div>
-                            <button type="submit" id="submitBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 rounded-lg transition-colors text-sm">
-                                Add Expense
-                            </button>
-                        </form>
-                    </div>
-
-                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 lg:col-span-2">
-                        <h3 class="text-base font-semibold text-slate-800 mb-4">Expenses Logged</h3>
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse">
-                                <thead>
-                                    <tr class="border-b border-slate-200 text-xs text-slate-400 font-semibold uppercase">
-                                        <th class="pb-3">Date & Details</th>
-                                        <th class="pb-3">Category</th>
-                                        <th class="pb-3">Cost Center</th>
-                                        <th class="pb-3">Pay Type</th>
-                                        <th class="pb-3 text-right">Amount</th>
-                                        <th class="pb-3 text-right no-print">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="personTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
-                            </table>
-                            <div id="emptyState" class="text-center py-12 text-slate-400 text-sm hidden">No expenses logged.</div>
                         </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Date Spent</label>
+                                <input type="date" id="itemDate" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Fiscal Year</label>
+                                <input type="number" id="fiscalYear" value="2027" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Item / Description</label>
+                            <input type="text" id="itemName" required placeholder="e.g., Food for 6/9/2027 Didactics" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Category (GL)</label>
+                                <select id="itemCategory" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white text-sm">
+                                    <option value="Meals and Refreshments">Meals and Refreshments</option>
+                                    <option value="Medical License">Medical License</option>
+                                    <option value="Special Activities">Special Activities</option>
+                                    <option value="Travel">Travel</option>
+                                    <option value="Software">Software</option>
+                                    <option value="General">General</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Daily Code</label>
+                                <input type="text" id="itemDailyCode" placeholder="e.g., 26189WAG" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Pay Type</label>
+                                <select id="payType" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white text-sm">
+                                    <option value="ProCard">ProCard</option>
+                                    <option value="PEW">PEW</option>
+                                    <option value="Invoice">Invoice</option>
+                                    <option value="Concur">Concur</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Pay Status</label>
+                                <select id="payStatus" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white text-sm">
+                                    <option value="Processing">Processing</option>
+                                    <option value="Submitted">Submitted</option>
+                                    <option value="Completed">Completed</option>
+                                    <option value="On Hold">On Hold</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Cost Center</label>
+                            <input type="text" id="costCenterInput" list="cost-centers-datalist" required
+                                   placeholder="Select valid cost center..." autocomplete="off"
+                                   class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">SIO</label>
+                                <select id="itemSio" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white text-sm">
+                                    <option value="">— Select SIO —</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Payee</label>
+                                <select id="itemPayee" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white text-sm">
+                                    <option value="">— Select Payee —</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Person Entering</label>
+                            <input type="text" id="itemPersonEntering" readonly
+                                   class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm bg-slate-50 text-slate-600">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Notes / Business Purpose</label>
+                            <textarea id="itemNotes" rows="2" placeholder="e.g., Providing food during residency conference..."
+                                      class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"></textarea>
+                        </div>
+                        <button type="submit" id="submitBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 rounded-lg transition-colors text-sm">
+                            Add Expense
+                        </button>
+                    </form>
+                </div>
+                <!-- END form column -->
+
+                <!-- Table column -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 lg:col-span-2">
+                    <h3 class="text-base font-semibold text-slate-800 mb-4">Expenses Logged</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-xs text-slate-400 font-semibold uppercase">
+                                    <th class="pb-3">Date & Details</th>
+                                    <th class="pb-3">Category</th>
+                                    <th class="pb-3">Cost Center</th>
+                                    <th class="pb-3">Pay Type</th>
+                                    <th class="pb-3 text-right">Amount</th>
+                                    <th class="pb-3 text-right no-print">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="personTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                        <div id="emptyState" class="text-center py-12 text-slate-400 text-sm hidden">No expenses logged.</div>
                     </div>
                 </div>
             </div>
+        </div>
 
-             <!-- ========== PERSONAL DETAILS WORKSPACE ========== -->
+        <!-- ========== DETAILS WORKSPACE ========== -->
         <div id="detailsWorkspace" class="hidden space-y-6">
             <form id="detailsForm" class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-6">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
@@ -345,14 +421,12 @@
                         <input type="text" id="personLinkBlue" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
                     </div>
                 </div>
-
                 <div class="flex items-center gap-3">
                     <label class="inline-flex items-center gap-2 text-sm">
                         <input type="checkbox" id="personActive" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
                         <span class="font-medium text-slate-700">Active</span>
                     </label>
                 </div>
-
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <div class="lg:col-span-2 space-y-4">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -484,7 +558,6 @@
                             </div>
                         </div>
                     </div>
-
                     <div class="space-y-4">
                         <div class="flex flex-col items-center">
                             <div class="w-40 h-48 bg-slate-100 border border-slate-300 rounded-lg overflow-hidden flex items-center justify-center mb-2">
@@ -522,7 +595,6 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="pt-2">
                     <button type="submit" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-8 rounded-xl text-sm transition-colors">
                         Save Details
@@ -531,9 +603,8 @@
             </form>
         </div>
 
-        </div>
-<!-- ========== CLINIC CHANGE WORKSPACE ========== -->
-        <div id="clinicWorkspace" class="hidden space-y-6 max-w-6xl mx-auto">
+        <!-- ========== CLINIC CHANGE WORKSPACE ========== -->
+        <div id="clinicWorkspace" class="hidden space-y-6">
             <div class="flex justify-end no-print">
                 <button onclick="openClinicReportModal()" class="bg-sky-700 hover:bg-sky-800 text-white text-xs font-semibold uppercase px-4 py-2.5 rounded-xl transition-colors">Summary Report</button>
             </div>
@@ -608,15 +679,13 @@
             </div>
         </div>
 
-    </div>
-
- <!-- ========== OUT OF OFFICE WORKSPACE ========== -->
-        <div id="oooWorkspace" class="hidden space-y-6 max-w-6xl mx-auto">
+        <!-- ========== OUT OF OFFICE WORKSPACE ========== -->
+        <div id="oooWorkspace" class="hidden space-y-6">
             <div class="flex justify-end no-print">
                 <button onclick="openOOOReportModal()" class="bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold uppercase px-4 py-2.5 rounded-xl transition-colors">Preview Absence Report</button>
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 lg:col-span-1 h-fit">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 lg:col-span-1 h-fit no-print">
                     <div class="flex justify-between items-center mb-4">
                         <h3 id="oooFormTitle" class="text-base font-semibold text-slate-800">Log Absence</h3>
                         <button type="button" id="cancelOOOEdit" onclick="resetOOOForm()" class="text-xs text-slate-400 hidden underline">Cancel</button>
@@ -694,18 +763,17 @@
         </div>
 
         <datalist id="cost-centers-datalist"></datalist>
-    </div>
+    </div><!-- end max-w-6xl -->
+</div><!-- end mainApp -->
 
-<!-- ========== OOO ABSENCE REPORT MODAL ========== -->
+<!-- ========== MODALS ========== -->
 <div id="oooReportModal" class="fixed inset-0 z-50 hidden bg-black/40 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md max-h-[90vh] overflow-y-auto">
         <div class="flex justify-between items-center p-5 border-b border-slate-100">
             <h3 class="text-lg font-bold text-slate-900">Absence Report</h3>
             <button onclick="closeOOOReportModal()" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
         </div>
-        <div id="oooReportContent" class="p-5 space-y-3 text-sm">
-            <!-- filled by JS -->
-        </div>
+        <div id="oooReportContent" class="p-5 space-y-3 text-sm"></div>
         <div class="p-4 border-t border-slate-100 flex justify-end gap-2">
             <button onclick="closeOOOReportModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg">Close</button>
             <button onclick="printOOOReport()" class="px-4 py-2 text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg">Print</button>
@@ -713,16 +781,13 @@
     </div>
 </div>
 
-<!-- ========== CLINIC SUMMARY REPORT MODAL ========== -->
 <div id="clinicReportModal" class="fixed inset-0 z-50 hidden bg-black/40 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md max-h-[90vh] overflow-y-auto">
         <div class="flex justify-between items-center p-5 border-b border-slate-100">
             <h3 class="text-lg font-bold text-slate-900">Clinic Change Summary</h3>
             <button onclick="closeClinicReportModal()" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
         </div>
-        <div id="clinicReportContent" class="p-5 space-y-3 text-sm">
-            <!-- filled by JS -->
-        </div>
+        <div id="clinicReportContent" class="p-5 space-y-3 text-sm"></div>
         <div class="p-4 border-t border-slate-100 flex justify-end gap-2">
             <button onclick="closeClinicReportModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg">Close</button>
             <button onclick="printClinicReport()" class="px-4 py-2 text-sm font-semibold text-white bg-sky-700 hover:bg-sky-800 rounded-lg">Print</button>
@@ -730,296 +795,222 @@
     </div>
 </div>
 
-<!-- ========== GLOBAL COST CENTER REPORT MODAL ========== -->
 <div id="globalCCReportModal" class="fixed inset-0 z-50 hidden bg-black/40 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         <div class="flex justify-between items-center p-5 border-b border-slate-100">
             <h3 id="globalCCReportTitle" class="text-lg font-bold text-slate-900">Cost Center Report</h3>
             <button onclick="closeGlobalCCReportModal()" class="text-slate-400 hover:text-slate-600 text-xl leading-none">&times;</button>
         </div>
-        <div id="globalCCReportContent" class="p-5 space-y-3 text-sm">
-            <!-- filled by JS -->
-        </div>
+        <div id="globalCCReportContent" class="p-5 space-y-3 text-sm"></div>
         <div class="p-4 border-t border-slate-100 flex justify-between items-center">
             <span id="globalCCReportTotal" class="font-bold text-indigo-600"></span>
             <div class="flex gap-2">
                 <button onclick="closeGlobalCCReportModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg">Close</button>
-                <button onclick="window.print()" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg">Print</button>
+                <button onclick="printGlobalCCReport()" class="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg">Print</button>
             </div>
         </div>
     </div>
 </div>
 
-    <script>
-      async function checkAuth() {
-        await new Promise(r => setTimeout(r, 150));
-
-        if (!window._supabase) {
-          console.error("Supabase client not ready");
-          return;
-        }
-
-        try {
-          const { data: { session } } = await window._supabase.auth.getSession();
-
-          if (session) {
-
-    document.getElementById('loginScreen').classList.add('hidden');
-
-    document.getElementById('mainApp').classList.remove('hidden');
-
-
-    loadUserSessionInfo();
-
-    checkAdminAccess();
-
-
-    if (typeof initData === 'function') {
-        initData();
-    }
-} else {
-            document.getElementById('loginScreen').classList.remove('hidden');
-            document.getElementById('mainApp').classList.add('hidden');
-          }
-        } catch (err) {
-          console.error("Auth check failed:", err);
-        }
-      }
-
-      async function loadUserSessionInfo() {
-        if (!window._supabase) return;
-        const { data: { session } } = await window._supabase.auth.getSession();
-        if (session && session.user) {
-          const metadata = session.user.user_metadata || {};
-          const displayName = metadata.full_name || session.user.email.split('@')[0];
-          
-          const greetingEl = document.getElementById('userGreeting');
-          if (greetingEl) {
-            greetingEl.textContent = `Hello, ${displayName}`;
-          }
-          
-          const nameInput = document.getElementById('accountDisplayNameInput');
-          if (nameInput) {
-            nameInput.value = metadata.full_name || '';
-          }
-        }
-      }
-
-      async function handleLogin() {
-        const email = document.getElementById('loginEmail').value.trim();
-        const password = document.getElementById('loginPassword').value;
-        const errorEl = document.getElementById('loginError');
-
-        errorEl.classList.add('hidden');
-
-        if (!window._supabase) {
-          errorEl.textContent = "Supabase not ready. Refresh the page.";
-          errorEl.classList.remove('hidden');
-          return;
-        }
-
-        const { error } = await window._supabase.auth.signInWithPassword({
-          email,
-          password
-        });
-
-        if (error) {
-          errorEl.textContent = error.message;
-          errorEl.classList.remove('hidden');
-          return;
-        }
-
-        location.reload();
-      }
-
-      async function handleLogout() {
-        if (window._supabase) {
-          await window._supabase.auth.signOut();
-        }
-        location.reload();
-      }
-
-      // === Navigation View Switchers ===
-      function openAccountSettings() {
-        document.getElementById('selectionScreen').classList.add('hidden');
-        document.getElementById('accountWorkspace').classList.remove('hidden');
-        document.getElementById('updateStatus').textContent = '';
-        document.getElementById('updateEmailStatus').textContent = '';
-        document.getElementById('updateNameStatus').textContent = '';
-      }
-
-      function goBackHome() {
-        document.getElementById('accountWorkspace').classList.add('hidden');
-        document.getElementById('selectionScreen').classList.remove('hidden');
-        document.getElementById('workspaceHeader').classList.add('hidden');
-        document.getElementById('expenseWorkspace').classList.add('hidden');
-        document.getElementById('detailsWorkspace').classList.add('hidden');
-      }
-
-      // === Account Settings Handlers ===
-      async function handleUpdateDisplayName() {
-        const fullName = document.getElementById('accountDisplayNameInput').value.trim();
-        const statusEl = document.getElementById('updateNameStatus');
-        statusEl.textContent = "";
-
-        if (!fullName) {
-          statusEl.textContent = "Please enter a valid display name.";
-          statusEl.className = "text-rose-600 text-xs mt-2 font-medium";
-          return;
-        }
-
-        const { error } = await window._supabase.auth.updateUser({
-          data: { full_name: fullName }
-        });
-
-        if (error) {
-          statusEl.textContent = "Error: " + error.message;
-          statusEl.className = "text-rose-600 text-xs mt-2 font-medium";
-        } else {
-          statusEl.textContent = "Display name updated successfully!";
-          statusEl.className = "text-emerald-600 text-xs mt-2 font-medium";
-          loadUserSessionInfo();
-        }
-      }
-
-      async function handleUpdatePassword() {
-        const currentPassword = document.getElementById('currentPasswordInput').value;
-        const newPassword = document.getElementById('newPasswordInput').value;
-        const confirmPassword = document.getElementById('confirmPasswordInput').value;
-        const statusEl = document.getElementById('updateStatus');
-
-        statusEl.textContent = "";
-
-        if (!currentPassword) {
-          statusEl.textContent = "Please enter your current password.";
-          statusEl.className = "text-rose-600 text-xs mt-2 font-medium";
-          return;
-        }
-
-        if (!newPassword || newPassword.length < 6) {
-          statusEl.textContent = "New password must be at least 6 characters.";
-          statusEl.className = "text-rose-600 text-xs mt-2 font-medium";
-          return;
-        }
-
-        if (newPassword !== confirmPassword) {
-          statusEl.textContent = "New passwords do not match.";
-          statusEl.className = "text-rose-600 text-xs mt-2 font-medium";
-          return;
-        }
-
-        const { data: { session } } = await window._supabase.auth.getSession();
-        if (!session || !session.user || !session.user.email) {
-          statusEl.textContent = "Session expired. Please log in again.";
-          statusEl.className = "text-rose-600 text-xs mt-2 font-medium";
-          return;
-        }
-
-        const { error: signInError } = await window._supabase.auth.signInWithPassword({
-          email: session.user.email,
-          password: currentPassword
-        });
-
-        if (signInError) {
-          statusEl.textContent = "Current password is incorrect.";
-          statusEl.className = "text-rose-600 text-xs mt-2 font-medium";
-          return;
-        }
-
-        const { error: updateError } = await window._supabase.auth.updateUser({
-          password: newPassword
-        });
-
-        if (updateError) {
-          statusEl.textContent = "Error: " + updateError.message;
-          statusEl.className = "text-rose-600 text-xs mt-2 font-medium";
-        } else {
-          statusEl.textContent = "Password updated successfully!";
-          statusEl.className = "text-emerald-600 text-xs mt-2 font-medium";
-          document.getElementById('currentPasswordInput').value = '';
-          document.getElementById('newPasswordInput').value = '';
-          document.getElementById('confirmPasswordInput').value = '';
-        }
-      }
-
-      async function handleUpdateEmail() {
-        const newEmail = document.getElementById('newEmailInput').value.trim();
-        const statusEl = document.getElementById('updateEmailStatus');
-
-        statusEl.textContent = "";
-
-        if (!newEmail) {
-          statusEl.textContent = "Please enter a valid email.";
-          statusEl.className = "text-rose-600 text-xs mt-2 font-medium";
-          return;
-        }
-
-        const { error } = await window._supabase.auth.updateUser({
-          email: newEmail
-        });
-
-        if (error) {
-          statusEl.textContent = "Error: " + error.message;
-          statusEl.className = "text-rose-600 text-xs mt-2 font-medium";
-        } else {
-          statusEl.textContent = "Confirmation email sent to your new address. Please check your inbox.";
-          statusEl.className = "text-emerald-600 text-xs mt-2 font-medium";
-          document.getElementById('newEmailInput').value = '';
-        }
-      }
-
-      window.addEventListener('load', checkAuth);
-
-      document.addEventListener('DOMContentLoaded', () => {
-        const pw = document.getElementById('loginPassword');
-        if (pw) {
-          pw.addEventListener('keypress', e => {
-            if (e.key === 'Enter') handleLogin();
-          });
-        }
-      });
-
-async function checkAdminAccess() {
-
-    const { data: { session } } =
-        await window._supabase.auth.getSession();
-
-
-    if (!session || !session.user) {
+<script>
+async function checkAuth() {
+    await new Promise(r => setTimeout(r, 150));
+    if (!window._supabase) {
+        console.error("Supabase client not ready");
         return;
     }
-
-
-    const role =
-        session.user.user_metadata?.role;
-
-
-    if (role === 'admin') {
-
-        document
-            .getElementById('personnelAdminSection')
-            ?.classList.remove('hidden');
-
-
-        document
-            .getElementById('costCenterAdminSection')
-            ?.classList.remove('hidden');
-
+    try {
+        const { data: { session } } = await window._supabase.auth.getSession();
+        if (session) {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+            loadUserSessionInfo();
+            checkAdminAccess();
+            if (typeof initData === 'function') initData();
+        } else {
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('mainApp').classList.add('hidden');
+        }
+    } catch (err) {
+        console.error("Auth check failed:", err);
     }
-
 }
-    </script>
 
-    <script src="js/config.js"></script>
-    <script src="js/supabase-client.js"></script>
-    <script src="js/utils.js"></script>
-    <script src="js/personnel.js"></script>
-    <script src="js/navigation.js"></script>
-    <script src="js/expenses.js"></script>
-    <script src="js/details.js"></script>
-    <script src="js/ooo.js"></script>
-    <script src="js/clinic.js"></script>
-    <script src="js/reports.js"></script>
+async function loadUserSessionInfo() {
+    if (!window._supabase) return;
+    const { data: { session } } = await window._supabase.auth.getSession();
+    if (session && session.user) {
+        const metadata = session.user.user_metadata || {};
+        const displayName = metadata.full_name || session.user.email.split('@')[0];
+        const greetingEl = document.getElementById('userGreeting');
+        if (greetingEl) greetingEl.textContent = `Hello, ${displayName}`;
+        const nameInput = document.getElementById('accountDisplayNameInput');
+        if (nameInput) nameInput.value = metadata.full_name || '';
+    }
+}
+
+async function handleLogin() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const errorEl = document.getElementById('loginError');
+    errorEl.classList.add('hidden');
+    if (!window._supabase) {
+        errorEl.textContent = "Supabase not ready. Refresh the page.";
+        errorEl.classList.remove('hidden');
+        return;
+    }
+    const { error } = await window._supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+        errorEl.textContent = error.message;
+        errorEl.classList.remove('hidden');
+        return;
+    }
+    location.reload();
+}
+
+async function handleLogout() {
+    if (window._supabase) await window._supabase.auth.signOut();
+    location.reload();
+}
+
+function openAccountSettings() {
+    document.getElementById('selectionScreen').classList.add('hidden');
+    document.getElementById('accountWorkspace').classList.remove('hidden');
+    document.getElementById('updateStatus').textContent = '';
+    document.getElementById('updateEmailStatus').textContent = '';
+    document.getElementById('updateNameStatus').textContent = '';
+}
+
+function goBackHome() {
+    ['accountWorkspace', 'workspaceHeader', 'expenseWorkspace',
+     'detailsWorkspace', 'clinicWorkspace', 'oooWorkspace']
+        .forEach(id => document.getElementById(id)?.classList.add('hidden'));
+    document.getElementById('selectionScreen')?.classList.remove('hidden');
+}
+
+async function handleUpdateDisplayName() {
+    const fullName = document.getElementById('accountDisplayNameInput').value.trim();
+    const statusEl = document.getElementById('updateNameStatus');
+    statusEl.textContent = "";
+    if (!fullName) {
+        statusEl.textContent = "Please enter a valid display name.";
+        statusEl.className = "text-rose-600 text-xs mt-2 font-medium";
+        return;
+    }
+    const { error } = await window._supabase.auth.updateUser({ data: { full_name: fullName } });
+    if (error) {
+        statusEl.textContent = "Error: " + error.message;
+        statusEl.className = "text-rose-600 text-xs mt-2 font-medium";
+    } else {
+        statusEl.textContent = "Display name updated successfully!";
+        statusEl.className = "text-emerald-600 text-xs mt-2 font-medium";
+        loadUserSessionInfo();
+    }
+}
+
+async function handleUpdatePassword() {
+    const currentPassword = document.getElementById('currentPasswordInput').value;
+    const newPassword = document.getElementById('newPasswordInput').value;
+    const confirmPassword = document.getElementById('confirmPasswordInput').value;
+    const statusEl = document.getElementById('updateStatus');
+    statusEl.textContent = "";
+    if (!currentPassword) {
+        statusEl.textContent = "Please enter your current password.";
+        statusEl.className = "text-rose-600 text-xs mt-2 font-medium";
+        return;
+    }
+    if (!newPassword || newPassword.length < 6) {
+        statusEl.textContent = "New password must be at least 6 characters.";
+        statusEl.className = "text-rose-600 text-xs mt-2 font-medium";
+        return;
+    }
+    if (newPassword !== confirmPassword) {
+        statusEl.textContent = "New passwords do not match.";
+        statusEl.className = "text-rose-600 text-xs mt-2 font-medium";
+        return;
+    }
+    const { data: { session } } = await window._supabase.auth.getSession();
+    if (!session?.user?.email) {
+        statusEl.textContent = "Session expired. Please log in again.";
+        statusEl.className = "text-rose-600 text-xs mt-2 font-medium";
+        return;
+    }
+    const { error: signInError } = await window._supabase.auth.signInWithPassword({
+        email: session.user.email,
+        password: currentPassword
+    });
+    if (signInError) {
+        statusEl.textContent = "Current password is incorrect.";
+        statusEl.className = "text-rose-600 text-xs mt-2 font-medium";
+        return;
+    }
+    const { error: updateError } = await window._supabase.auth.updateUser({ password: newPassword });
+    if (updateError) {
+        statusEl.textContent = "Error: " + updateError.message;
+        statusEl.className = "text-rose-600 text-xs mt-2 font-medium";
+    } else {
+        statusEl.textContent = "Password updated successfully!";
+        statusEl.className = "text-emerald-600 text-xs mt-2 font-medium";
+        document.getElementById('currentPasswordInput').value = '';
+        document.getElementById('newPasswordInput').value = '';
+        document.getElementById('confirmPasswordInput').value = '';
+    }
+}
+
+async function handleUpdateEmail() {
+    const newEmail = document.getElementById('newEmailInput').value.trim();
+    const statusEl = document.getElementById('updateEmailStatus');
+    statusEl.textContent = "";
+    if (!newEmail) {
+        statusEl.textContent = "Please enter a valid email.";
+        statusEl.className = "text-rose-600 text-xs mt-2 font-medium";
+        return;
+    }
+    const { error } = await window._supabase.auth.updateUser({ email: newEmail });
+    if (error) {
+        statusEl.textContent = "Error: " + error.message;
+        statusEl.className = "text-rose-600 text-xs mt-2 font-medium";
+    } else {
+        statusEl.textContent = "Confirmation email sent to your new address. Please check your inbox.";
+        statusEl.className = "text-emerald-600 text-xs mt-2 font-medium";
+        document.getElementById('newEmailInput').value = '';
+    }
+}
+
+async function checkAdminAccess() {
+    const { data: { session } } = await window._supabase.auth.getSession();
+    if (!session?.user) return;
+    const role = session.user.user_metadata?.role;
+    if (role === 'admin') {
+        document.getElementById('personnelAdminSection')?.classList.remove('hidden');
+        document.getElementById('costCenterAdminSection')?.classList.remove('hidden');
+        document.getElementById('vendorsAdminSection')?.classList.remove('hidden');
+        document.getElementById('sioAdminSection')?.classList.remove('hidden');
+    }
+}
+
+window.addEventListener('load', checkAuth);
+document.addEventListener('DOMContentLoaded', () => {
+    const pw = document.getElementById('loginPassword');
+    if (pw) {
+        pw.addEventListener('keypress', e => {
+            if (e.key === 'Enter') handleLogin();
+        });
+    }
+});
+</script>
+
+<script src="js/config.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/personnel.js"></script>
+<script src="js/navigation.js"></script>
+<script src="js/vendors-sios.js"></script>
+<script src="js/expenses.js"></script>
+<script src="js/details.js"></script>
+<script src="js/ooo.js"></script>
+<script src="js/clinic.js"></script>
+<script src="js/reports.js"></script>
 
 </body>
 </html>

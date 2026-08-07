@@ -113,10 +113,43 @@ window.goBackHome = function () {
     if (typeof initData === 'function') initData();
 };
 
+window.startEditMember = async function (id, currentName) {
+    const name = prompt('Edit person name:', currentName);
+    if (name === null) return;
+    const trimmed = name.trim();
+    if (!trimmed) return alert('Name cannot be empty.');
+    const { error } = await _supabase.from('personnel') // use your real table name
+        .update({ name: trimmed }) // use your real column name
+        .eq('id', id);
+    if (error) return alert('Error: ' + error.message);
+    if (typeof loadPersonnel === 'function') await loadPersonnel(); // your existing refresh
+};
+
+window.startEditCostCenter = async function (id) {
+    const item = (window.allCostCenters || []).find(c => c.id === id);
+    if (!item) return;
+    const number = prompt('Edit cost center number:', item.number || item.cc_number || '');
+    if (number === null) return;
+    const name = prompt('Edit description (optional):', item.name || item.description || '');
+    if (name === null) return;
+    const trimmed = number.trim();
+    if (!trimmed) return alert('Number cannot be empty.');
+
+    // adjust column names to match your table
+    const { error } = await _supabase.from('cost_centers')
+        .update({ number: trimmed, name: name.trim() })
+        .eq('id', id);
+    if (error) return alert('Error: ' + error.message);
+    if (typeof loadCostCenters === 'function') await loadCostCenters();
+};
+
 async function initData() {
     if (typeof fetchTeamMembers === 'function') await fetchTeamMembers();
     if (typeof fetchCostCenters === 'function') await fetchCostCenters();
     if (typeof fetchAllPurchasesGlobal === 'function') await fetchAllPurchasesGlobal();
+	if (typeof loadVendors === 'function') loadVendors();
+	if (typeof loadSios === 'function') loadSios();
+	if (typeof setPersonEntering === 'function') setPersonEntering();
     
     const homePersonSelect = getEl('homePersonSelect');
     if (homePersonSelect && lastSelectedPerson) {

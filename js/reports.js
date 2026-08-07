@@ -217,3 +217,40 @@ window.closeClinicReportModal = function () {
     const modal = document.getElementById('clinicReportModal');
     if (modal) modal.classList.add('hidden');
 };
+
+window.printExpenseReport = function () {
+  const body = document.getElementById('personTableBody');
+  const total = document.getElementById('personGrandTotal')?.textContent || '$0.00';
+  const printSlip = document.getElementById('printSlipContent');
+  if (!printSlip) return;
+
+  printSlip.innerHTML = `
+    <h3 class="font-bold text-lg mb-2">Expense Report — ${window.activePerson || ''}</h3>
+    <p class="mb-4 font-semibold">Total Spent: ${total}</p>
+    <table class="w-full text-left text-sm border-collapse">
+      <thead>
+        <tr class="border-b text-xs uppercase text-slate-500">
+          <th class="pb-2">Date & Details</th>
+          <th class="pb-2">Category</th>
+          <th class="pb-2">Cost Center</th>
+          <th class="pb-2">Pay Type</th>
+          <th class="pb-2 text-right">Amount</th>
+        </tr>
+      </thead>
+      <tbody>${body ? body.innerHTML : ''}</tbody>
+    </table>
+  `;
+  // strip action buttons from the clone
+  printSlip.querySelectorAll('.no-print, td:last-child button').forEach(el => {
+    const cell = el.closest('td');
+    if (cell && cell.cellIndex === 5) cell.remove();
+    else if (el.tagName === 'BUTTON') el.remove();
+  });
+
+  printSlip.classList.remove('hidden');
+  setTimeout(() => {
+    window.print();
+    printSlip.classList.add('hidden');
+    printSlip.innerHTML = '';
+  }, 50);
+};
