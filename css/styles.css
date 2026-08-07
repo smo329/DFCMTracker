@@ -5,3 +5,33 @@
     .workspace-container { box-shadow: none !important; border: none !important; padding: 0 !important; }
 }
 .print-only { display: none; }
+
+/* Screen: keep the slip out of the way */
+#printSlipContent {
+  display: none;
+}
+
+/* Print: only the slip */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #printSlipContent,
+  #printSlipContent * {
+    visibility: visible;
+  }
+
+  #printSlipContent {
+    display: block !important;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 1rem;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}

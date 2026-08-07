@@ -118,6 +118,23 @@ window.resetOOOForm = function () {
     if (cancelEl) cancelEl.classList.add('hidden');
 };
 
+window.printOOOReport = function () {
+    const content = document.getElementById('oooReportContent');
+    const printSlip = document.getElementById('printSlipContent');
+    if (!content || !printSlip) return;
+
+    printSlip.innerHTML = `<div class="p-4">${content.innerHTML}</div>`;
+    printSlip.classList.remove('hidden');
+    printSlip.classList.add('print-only');
+
+    setTimeout(() => {
+        window.print();
+        printSlip.classList.add('hidden');
+        printSlip.classList.remove('print-only');
+        printSlip.innerHTML = '';
+    }, 50);
+};
+
 async function deleteOOO(id) {
     if (!confirm('Delete this record?')) return;
     const { error } = await _supabase.from('out_of_office').delete().eq('id', id);
