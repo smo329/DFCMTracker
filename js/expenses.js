@@ -8,11 +8,33 @@ async function fetchPurchases() {
     if (!window._supabase) return;
     const { data } = await _supabase.from('purchases').select('*').order('created_at', { ascending: false });
     window.allPurchases = data || [];
-    renderPersonExpenses();
+    await renderPersonExpenses();
 }
 
-function renderPersonExpenses() {
+async function fetchPersonBudgets() {
+    if (!window._supabase || !activePerson) {
+        window.personBudgets = [];
+        return;
+    }
+    const { data, error } = await _supabase
+        .from('person_budgets')
+        .select('*')
+        .eq('person', activePerson)
+        .order('fiscal_year', { ascending: false });
+    
+    if (error) {
+        console.error('fetchPersonBudgets:', error);
+        window.personBudgets = [];
+    } else {
+        window.personBudgets = data || [];
+    }
+}
+
+async function renderPersonExpenses() {
     if (!activePerson) return;
+
+    await fetchPersonBudgets();
+
     const body = document.getElementById('personTableBody');
     if (!body) return;
     
@@ -45,8 +67,127 @@ function renderPersonExpenses() {
             body.appendChild(row);
         });
     }
+
     const grandTotal = document.getElementById('personGrandTotal');
     if (grandTotal) grandTotal.textContent = `$${total.toFixed(2)}`;
+
+    renderCostCenterBalances(personPurchases);
+}
+
+function renderCostCenterBalances(personPurchases) {
+    const container = document.getElementById('personBudgetSummary');
+    if (!container) return;
+
+    const spentMap = {};
+    personPurchases.forEach(p => {
+        const cc = String(p.cost_center || '').trim();
+        const fy = p.fiscal_year || 2027;
+        if (!cc) return;
+        const key = `${cc}|${fy}`;
+        spentMap[key] = (spentMap[key] || 0) + parseFloat(p.cost || 0);
+    });
+
+    const rows = [];
+    const seen = new Set();
+
+    (window.personBudgets || []).forEach(b => {
+        const key = `${b.cost_center}|${b.fiscal_year}`;
+        seen.add(key);
+        const spent = spentMap[key] || 0;
+        const remaining = parseFloat(b.budget) - spent;
+        rows.push({
+            cost_center: b.cost_center,
+            fiscal_year: b.fiscal_year,
+            budget: parseFloat(b.budget),
+            spent,
+            remaining,
+            name: getCostCenterName(b.cost_center)
+        });
+    });
+
+    Object.keys(spentMap).forEach(key => {
+        if (seen.has(key)) return;
+        const [cc, fy] = key.split('|');
+        const spent = spentMap[key];
+        rows.push({
+            cost_center: cc,
+            fiscal_year: parseInt(fy),
+            budget: 0,
+            spent,
+            remaining: 0 - spent,
+            name: getCostCenterName(cc)
+        });
+    });
+
+    rows.sort((a, b) => {
+        if (b.fiscal_year !== a.fiscal_year) return b.fiscal_year - a.fiscal_year;
+        return String(a.cost_center).localeCompare(String(b.cost_center));
+    });
+
+    if (rows.length === 0) {
+        container.innerHTML = `<div class="text-sm text-slate-400 italic">No cost center budgets defined for this person yet.</div>`;
+        return;
+    }
+
+    let html = `
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-xs border-collapse">
+        <thead>
+          <tr class="bg-slate-100 text-slate-600">
+            <th class="px-2 py-1.5 text-left font-semibold whitespace-nowrap">Budget − Spent</th>
+            <th class="px-2 py-1.5 text-left font-semibold whitespace-nowrap">Cost Ctr #</th>
+            <th class="px-2 py-1.5 text-left font-semibold whitespace-nowrap">Cost Center Name</th>
+            <th class="px-2 py-1.5 text-left font-semibold">FY</th>
+            <th class="px-2 py-1.5 text-right font-semibold">Budget</th>
+            <th class="px-2 py-1.5 text-right font-semibold">Amount Spent</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+
+    rows.forEach(r => {
+        const remainingClass = r.remaining < 0 
+            ? 'bg-rose-100 text-rose-800 font-bold' 
+            : r.remaining > 0 
+                ? 'bg-emerald-50 text-emerald-800 font-medium' 
+                : 'text-slate-700';
+
+        html += `
+          <tr class="border-b border-slate-100 hover:bg-slate-50">
+            <td class="px-2 py-1.5 ${remainingClass}">${formatMoney(r.remaining)}</td>
+            <td class="px-2 py-1.5 font-mono">${r.cost_center}</td>
+            <td class="px-2 py-1.5 truncate max-w-[180px]" title="${r.name}">${r.name}</td>
+            <td class="px-2 py-1.5">${r.fiscal_year}</td>
+            <td class="px-2 py-1.5 text-right">${formatMoney(r.budget)}</td>
+            <td class="px-2 py-1.5 text-right">${formatMoney(r.spent)}</td>
+          </tr>
+        `;
+    });
+
+    html += `
+        </tbody>
+      </table>
+    </div>
+    `;
+
+    container.innerHTML = html;
+}
+
+function getCostCenterName(number) {
+    if (!number) return '—';
+    const found = (window.costCentersList || []).find(c => 
+        String(c.cost_center_number) === String(number) || 
+        String(c.number) === String(number)
+    );
+    return found 
+        ? (found.cost_center_name || found.name || found.description || '—') 
+        : '—';
+}
+
+function formatMoney(val) {
+    const num = parseFloat(val) || 0;
+    const formatted = Math.abs(num).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+    return num < 0 ? `(${formatted})` : formatted;
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -62,22 +203,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
             const data = {
-  buyer: activePerson,
-  item: document.getElementById('itemName')?.value,
-  cost: parseFloat(document.getElementById('itemCost')?.value) || 0,
-  created_at: document.getElementById('itemDate')?.value, // or your date column name
-  category: document.getElementById('itemCategory')?.value,
-  pay_type: document.getElementById('payType')?.value,
-  cost_center: document.getElementById('costCenterInput')?.value,
-  fiscal_year: document.getElementById('fiscalYear')?.value,
-  pay_status: document.getElementById('payStatus')?.value,
-  status: document.getElementById('itemStatus')?.value,
-  notes: document.getElementById('itemNotes')?.value,
-  daily_code: document.getElementById('itemDailyCode')?.value || null,
-  sio: document.getElementById('itemSio')?.value || null,
-  payee: document.getElementById('itemPayee')?.value || null,
-  person_entering: document.getElementById('itemPersonEntering')?.value || null,
-};
+                buyer: activePerson,
+                item: document.getElementById('itemName')?.value,
+                cost: parseFloat(document.getElementById('itemCost')?.value) || 0,
+                created_at: document.getElementById('itemDate')?.value,
+                category: document.getElementById('itemCategory')?.value,
+                pay_type: document.getElementById('payType')?.value,
+                cost_center: document.getElementById('costCenterInput')?.value,
+                fiscal_year: document.getElementById('fiscalYear')?.value,
+                pay_status: document.getElementById('payStatus')?.value,
+                status: document.getElementById('itemStatus')?.value,
+                notes: document.getElementById('itemNotes')?.value,
+                daily_code: document.getElementById('itemDailyCode')?.value || null,
+                sio: document.getElementById('itemSio')?.value || null,
+                payee: document.getElementById('itemPayee')?.value || null,
+                person_entering: document.getElementById('itemPersonEntering')?.value || null,
+            };
             let error = editId
                 ? (await _supabase.from('purchases').update(data).eq('id', editId)).error
                 : (await _supabase.from('purchases').insert([data])).error;
@@ -124,6 +265,7 @@ window.resetExpenseForm = function () {
     const cancelEditBtn = document.getElementById('cancelEditBtn');
     if (cancelEditBtn) cancelEditBtn.classList.add('hidden');
 };
+
 // ---- Load dropdowns ----
 async function loadVendors() {
   const { data } = await _supabase.from('vendors').select('*').eq('active', true).order('name');
@@ -162,9 +304,7 @@ async function setPersonEntering() {
   el.value = meta.full_name || session.user.email?.split('@')[0] || session.user.email || '';
 }
 
-// Call on workspace open / form reset
 window.setPersonEntering = setPersonEntering;
-
 
 async function deleteExpense(id) {
     if (confirm('Delete this record?')) {
@@ -172,3 +312,134 @@ async function deleteExpense(id) {
         if (!error) fetchPurchases();
     }
 }
+
+// ====================== PERSON BUDGET ADMIN ======================
+
+async function loadAllBudgets() {
+    if (!window._supabase) return;
+    const { data, error } = await _supabase
+        .from('person_budgets')
+        .select('*')
+        .order('person')
+        .order('fiscal_year', { ascending: false });
+    
+    if (error) {
+        console.error('loadAllBudgets:', error);
+        window.allPersonBudgets = [];
+    } else {
+        window.allPersonBudgets = data || [];
+    }
+    renderBudgetAdminList();
+}
+
+function renderBudgetAdminList() {
+    const list = document.getElementById('budgetList');
+    if (!list) return;
+    list.innerHTML = '';
+
+    (window.allPersonBudgets || []).forEach(b => {
+        const name = getCostCenterName(b.cost_center);
+        const li = document.createElement('li');
+        li.className = 'flex justify-between items-center py-1.5 border-b border-slate-100 last:border-0';
+        li.innerHTML = `
+            <div class="min-w-0">
+                <span class="font-medium text-slate-800">${b.person}</span>
+                <span class="text-xs text-slate-500 block truncate">
+                    ${b.cost_center} ${name !== '—' ? '— ' + name : ''} • FY ${b.fiscal_year} • $${parseFloat(b.budget).toFixed(2)}
+                </span>
+            </div>
+            <div class="flex gap-2 shrink-0">
+                <button type="button" onclick="editBudget(${b.id})" class="text-blue-600 text-xs hover:underline">Edit</button>
+                <button type="button" onclick="deleteBudget(${b.id})" class="text-rose-500 text-xs hover:underline">Delete</button>
+            </div>
+        `;
+        list.appendChild(li);
+    });
+}
+
+window.editBudget = async function(id) {
+    const b = (window.allPersonBudgets || []).find(x => x.id === id);
+    if (!b) return;
+
+    const amount = prompt('Budget amount', b.budget);
+    if (amount === null) return;
+
+    const num = parseFloat(amount);
+    if (isNaN(num) || num < 0) {
+        alert('Please enter a valid positive number');
+        return;
+    }
+
+    const { error } = await _supabase
+        .from('person_budgets')
+        .update({ budget: num })
+        .eq('id', id);
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+    await loadAllBudgets();
+    if (typeof renderPersonExpenses === 'function') renderPersonExpenses();
+};
+
+window.deleteBudget = async function(id) {
+    if (!confirm('Delete this budget entry?')) return;
+    const { error } = await _supabase.from('person_budgets').delete().eq('id', id);
+    if (error) {
+        alert(error.message);
+        return;
+    }
+    await loadAllBudgets();
+    if (typeof renderPersonExpenses === 'function') renderPersonExpenses();
+};
+
+function setupBudgetForm() {
+    const form = document.getElementById('budgetForm');
+    if (!form || form.dataset.listenerAttached) return;
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const person = document.getElementById('budgetPerson')?.value.trim();
+        const cost_center = document.getElementById('budgetCostCenter')?.value.trim();
+        const fiscal_year = parseInt(document.getElementById('budgetFiscalYear')?.value) || 2027;
+        const budget = parseFloat(document.getElementById('budgetAmount')?.value);
+
+        if (!person || !cost_center || isNaN(budget)) {
+            alert('Please fill in Person, Cost Center and a valid Budget amount');
+            return;
+        }
+
+        const { error } = await _supabase
+            .from('person_budgets')
+            .upsert(
+                { person, cost_center, fiscal_year, budget },
+                { onConflict: 'person,cost_center,fiscal_year' }
+            );
+
+        if (error) {
+            alert('Error saving budget: ' + error.message);
+            return;
+        }
+
+        document.getElementById('budgetPerson').value = '';
+        document.getElementById('budgetCostCenter').value = '';
+        document.getElementById('budgetAmount').value = '';
+
+        await loadAllBudgets();
+        if (typeof renderPersonExpenses === 'function') renderPersonExpenses();
+        alert('Budget saved');
+    });
+
+    form.dataset.listenerAttached = 'true';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    setupBudgetForm();
+});
+
+// Public helpers
+window.loadAllBudgets = loadAllBudgets;
+window.fetchPurchases = fetchPurchases;
+window.renderPersonExpenses = renderPersonExpenses;
